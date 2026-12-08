@@ -1,0 +1,52 @@
+name: 測試安裝檔 Windows 與 Mac
+on:
+  push:
+    branches: ['test/v1.5.0-installers']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - run: npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          if-no-files-found: error
+          path: |
+            app/dist/*.exe
+            app/dist/*.zip
+
+  mac:
+    runs-on: macos-latest
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - name: 關閉 Spotlight 索引（避免 DMG 卸載失敗）
+        run: sudo mdutil -a -i off || true
+      - name: 打包 Mac（分開打包、失敗自動重試）
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: |
+          for arch in arm64 x64; do
+            ok=0
+            for i in 1 2 3; do
+              if npx electron-builder --mac dmg --$arch --publish never; then ok=1; break; fi
+              echo "第 $i 次失敗，等 20 秒重試"; hdiutil info | grep -o '/dev/disk[0-9]*' | sort -u | xargs -n1 hdiutil detach -force 2>/dev/null || true; sleep 20
+            done
+            [ $ok = 1 ] || exit 1
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          if-no-files-found: error
+          path: app/dist/*.dmg
