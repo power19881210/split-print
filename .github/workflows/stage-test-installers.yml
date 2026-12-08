@@ -1,0 +1,35 @@
+name: 整理測試安裝檔下載
+on:
+  push:
+    branches: ['test/v1.5.0-installers']
+    paths: ['.github/workflows/stage-test-installers.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48186047336
+          path: installers
+          merge-multiple: true
+      - name: 核對已建置的安裝檔
+        run: |
+          test -s installers/SplitPrint_v1.5.0_Setup.exe
+          test -s installers/SplitPrint_v1.5.0_Portable.zip
+          test -s installers/SplitPrint_v1.5.0_Mac_arm64.dmg
+          test -s installers/SplitPrint_v1.5.0_Mac_x64.dmg
+          (cd installers && sha256sum SplitPrint_v1.5.0_*) > installers/SHA256SUMS.txt
+      - name: 建立測試下載草稿
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create v1.5.0-test-installers installers/* \
+            --draft --prerelease \
+            --target 73c49e163f8b2fa3f0fa9c0f5958fd418318b20f \
+            --title "分割列印小幫手 v1.5.0 測試安裝檔" \
+            --notes "Windows 與 macOS 測試安裝檔。沿用已完成的 GitHub Actions 打包產物。"
