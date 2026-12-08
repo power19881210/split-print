@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>分割列印小幫手</title>
+<style>
+:root{
+  --blue:#185abd; --blue2:#124a9c; --blueSoft:#dce7f8; --bg:#e9e9e9; --rib:#f8f8f8; --line:#d4d4d4;
+  --ink:#252525; --sub:#666; --hover:#e5eefb; --on:#cddcf5; --red:#c81e3c; --warn:#b45309;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+  font-family:"Microsoft JhengHei UI","Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;font-size:13px}
+body{display:flex;flex-direction:column}
+button,select,input{font:inherit}
+/* 標題列 */
+.titlebar{background:var(--blue);color:#fff;height:34px;display:flex;align-items:center;padding:0 12px;gap:10px;flex:none}
+.titlebar .logo{width:20px;height:20px;border-radius:4px;background:#fff;display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px}
+.titlebar .logo i{background:var(--blue)}
+.titlebar .doc{flex:1;text-align:center;font-size:13px;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titlebar .ver{font-size:12px;opacity:.8}
+/* 索引標籤 */
+.tabs{background:var(--rib);display:flex;align-items:flex-end;padding:0 6px;height:32px;flex:none;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:none;padding:6px 14px;cursor:pointer;color:var(--ink);font-size:13.5px;position:relative;white-space:nowrap;border-radius:4px 4px 0 0}
+.tab:hover{background:#ececec}
+.tab.on{color:var(--blue);font-weight:bold}
+.tab.on::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;background:var(--blue);border-radius:2px}
+.tab.file{background:var(--blue);color:#fff;border-radius:4px;margin:0 6px 4px 0;padding:4px 14px}
+.tab.file:hover{background:var(--blue2)}
+/* 功能區 */
+.ribbon{background:var(--rib);border-bottom:1px solid var(--line);height:104px;flex:none;overflow-x:auto;overflow-y:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.pane{display:none;height:100%;align-items:stretch;padding:4px 4px 0;min-width:max-content}
+.pane.on{display:flex}
+.grp{display:flex;flex-direction:column;padding:0 8px;border-right:1px solid var(--line);margin:2px 0 4px}
+.grp:last-child{border-right:0}
+.gbody{flex:1;display:flex;align-items:flex-start;gap:3px}
+.gname{text-align:center;color:var(--sub);font-size:11.5px;padding:2px 0 1px;white-space:nowrap}
+.big{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;border:1px solid transparent;background:none;border-radius:4px;padding:4px 6px;min-width:52px;height:72px;cursor:pointer;color:var(--ink);font-size:12.5px;line-height:1.2;text-align:center}
+.big .ic{font-size:26px;line-height:30px;height:30px}
+.big:hover,.sm:hover{background:var(--hover);border-color:#c7d6ee}
+.big.on,.sm.on{background:var(--on);border-color:#9fbbe6}
+.big:disabled,.sm:disabled{opacity:.4;cursor:default;background:none;border-color:transparent}
+.col{display:flex;flex-direction:column;gap:2px}
+.sm{display:flex;align-items:center;gap:5px;border:1px solid transparent;background:none;border-radius:3px;padding:2px 6px;cursor:pointer;color:var(--ink);font-size:12.5px;height:23px;white-space:nowrap}
+.sm .ic{font-size:14px;width:16px;text-align:center}
+.fld{display:flex;align-items:center;gap:5px;height:23px;white-space:nowrap;font-size:12.5px}
+.fld select,.fld input{height:22px;border:1px solid #bdbdbd;border-radius:2px;background:#fff;padding:0 4px;font-size:12.5px}
+.fld input[type=number]{width:58px}
+.fld .lb{color:var(--sub);min-width:52px}
+.ck{display:flex;align-items:center;gap:5px;height:23px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.ck input{margin:0;accent-color:var(--blue)}
+.note{font-size:11.5px;color:var(--sub);max-width:210px;white-space:normal;line-height:1.35}
+/* 訊息列 */
+#bar{display:none;align-items:center;gap:10px;padding:6px 14px;font-size:13px;flex:none;border-bottom:1px solid var(--line)}
+#bar.show{display:flex}
+#bar.info{background:#fff4ce;color:#5c4400}
+#bar.err{background:#fde7e9;color:#8a1a28}
+#bar.ok{background:#dff6dd;color:#0f5e1c}
+#bar .x{margin-left:auto;border:0;background:none;cursor:pointer;font-size:16px;color:inherit}
+/* 文件區 */
+#stage{flex:1;overflow:auto;position:relative;padding:28px;display:flex}
+#stage.drag{outline:3px dashed var(--blue);outline-offset:-10px;background:#e1e8f3}
+#cvWrap{margin:auto}
+#cv{display:block;touch-action:none}
+#cv.move{cursor:grab}
+#cv.moving{cursor:grabbing}
+#empty{margin:auto;background:#fff;width:min(420px,100%);padding:34px 24px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.18);line-height:1.9;color:var(--sub)}
+#empty .big{margin:10px auto 4px;height:auto;padding:10px 18px;background:var(--blue);color:#fff;font-size:15px;flex-direction:row}
+#empty .big:hover{background:var(--blue2)}
+/* 狀態列 */
+.status{background:#f3f3f3;border-top:1px solid var(--line);height:28px;display:flex;align-items:center;gap:16px;padding:0 12px;font-size:12px;color:#444;flex:none;white-space:nowrap;overflow:hidden}
+.status .warn{color:var(--warn);font-weight:bold}
+.status .sp{flex:1}
+.zoom{display:flex;align-items:center;gap:6px}
+.zoom button{border:0;background:none;cursor:pointer;font-size:15px;width:22px;color:#444}
+.zoom input{width:110px;accent-color:#555}
+/* 後台（檔案） */
+#back{position:fixed;inset:0;display:none;z-index:20;background:#fff}
+#back.show{display:flex}
+#back nav{width:210px;background:var(--blue);color:#fff;display:flex;flex-direction:column;padding-top:8px;flex:none}
+#back nav button{background:none;border:0;color:#fff;text-align:left;padding:12px 22px;font-size:15px;cursor:pointer}
+#back nav button:hover{background:var(--blue2)}
+#back nav .backbtn{font-size:22px;padding:6px 18px}
+#back .bc{flex:1;padding:30px 40px;overflow:auto}
+#back h2{font-weight:normal;font-size:30px;margin:0 0 18px}
+#back .card{border:1px solid var(--line);padding:16px;margin:10px 0;max-width:620px;line-height:1.8;font-size:14px}
+/* 對話框 */
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:30;padding:14px}
+#dlg.show{display:flex}
+#dlg .box{background:#fff;max-width:560px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.3);max-height:90vh;overflow:auto}
+#dlg .hd{background:var(--blue);color:#fff;padding:10px 16px;font-size:15px}
+#dlg .bd{padding:16px 18px;line-height:1.75;font-size:14px}
+#dlg .ft{padding:10px 16px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #eee;flex-wrap:wrap}
+.btn{border:1px solid #bdbdbd;background:#fff;padding:6px 16px;cursor:pointer;border-radius:3px;font-size:13.5px}
+.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.pri:hover{background:var(--blue2)}
+.busy{position:fixed;inset:0;background:rgba(255,255,255,.7);display:none;align-items:center;justify-content:center;z-index:40;font-size:16px;color:var(--blue)}
+.busy.show{display:flex}
+.hide{display:none!important}
+.deskonly{display:none!important}
+body.desk .deskonly{display:flex!important}
+body.desk .webonly{display:none!important}
+@media (max-width:760px){
+  .titlebar .ver{display:none}
+  .ribbon{height:96px}
+  .big{min-width:46px;height:66px;font-size:11.5px;padding:3px 4px}
+  .big .ic{font-size:22px;height:26px;line-height:26px}
+  #stage{padding:12px}
+  .status{gap:10px}
+  .status .opt{display:none}
+  .zoom input{width:70px}
+  #back{flex-direction:column}
+  #back nav{width:100%;flex-direction:row;overflow-x:auto;padding:0}
+  #back nav button{padding:12px 14px;white-space:nowrap;font-size:14px}
+  #back .bc{padding:18px}
+}
+</style>
+</head>
+<body>
+<div class="titlebar">
+  <div class="logo"><i></i><i></i><i></i><i></i></div>
+  <b>分割列印小幫手</b><span class="ver">v1.1</span>
+  <div class="doc" id="docName">把大圖拆成多張紙，印出來拼成海報</div>
+</div>
+
+<div class="tabs" id="tabs">
+  <button class="tab file" id="tabFile">檔案</button>
+  <button class="tab on" data-p="home">常用</button>
+  <button class="tab" data-p="layout">版面配置</button>
+  <button class="tab" data-p="tile">拼貼</button>
+  <button class="tab" data-p="view">檢視</button>
+</div>
+
+<div class="ribbon">
+  <!-- 常用 -->
+  <div class="pane on" id="p-home">
+    <div class="grp"><div class="gbody">
+      <button class="big" data-act="open"><span class="ic">📂</span>開啟<br>檔案</button>
+    </div><div class="gname">檔案</div></div>
+    <div class="grp" id="gPage"><div class="gbody"><div class="col">
+      <button class="sm need-pdf" data-act="pgPrev"><span class="ic">◀</span>上一頁</button>
+      <div class="fld"><input type="number" id="pgNum" min="1" value="1" style="width:46px"> / <span id="pgTot">1</span></div>
+      <button class="sm need-pdf" data-act="pgNext"><span class="ic">▶</span>下一頁</button>
+    </div></div><div class="gname">PDF 頁面</div></div>
+    <div class="grp"><div class="gbody">
+      <button class="big need" data-act="rotL"><span class="ic">↺</span>向左<br>旋轉</button>
+      <button class="big need" data-act="rotR"><span class="ic">↻</span>向右<br>旋轉</button>
+    </div><div class="gname">旋轉</div></div>
+    <div class="grp"><div class="gbody">
+      <button class="big need" data-act="center"><span class="ic">⊕</span>置中</button>
+      <div class="col">
+        <button class="sm need" data-act="alT"><span class="ic">⤒</span>靠上</button>
+        <button class="sm need" data-act="alB"><span class="ic">⤓</span>靠下</button>
+        <button class="sm need" data-act="alL"><span class="ic">⇤</span>靠左</button>
+      </div>
+      <div class="col">
+        <button class="sm need" data-act="alR"><span class="ic">⇥</span>靠右</button>
+        <div class="note" style="max-width:120px">也可以直接用滑鼠<b>拖曳圖片</b>排位置</div>
+      </div>
+    </div><div class="gname">排位置</div></div>
+    <div class="grp"><div class="gbody">
+      <div class="col">
+        <button class="sm need" data-act="zin"><span class="ic">＋</span>放大圖片</button>
+        <button class="sm need" data-act="zout"><span class="ic">－</span>縮小圖片</button>
+        <div class="fld"><span>比例</span><input type="number" id="scalePct" min="10" max="400" step="5" value="100">%</div>
+      </div>
+      <button class="big need" data-act="fit"><span class="ic">⛶</span>重設<br>大小位置</button>
+    </div><div class="gname">圖片大小</div></div>
+    <div class="grp"><div class="gbody">
+      <button class="big need" data-act="pdf"><span class="ic">💾</span>匯出<br>PDF</button>
+      <button class="big need" data-act="print"><span class="ic">🖨</span>列印</button>
+    </div><div class="gname">輸出</div></div>
+  </div>
+
+  <!-- 版面配置 -->
+  <div class="pane" id="p-layout">
+    <div class="grp"><div class="gbody"><div class="col">
+      <div class="fld"><span class="lb">紙張大小</span><select id="paper">
+        <option value="A4" selected>A4（21×29.7 cm）</option><option value="A3">A3（29.7×42 cm）</option>
+        <option value="B4">B4（25.7×36.4 cm）</option><option value="B5">B5（18.2×25.7 cm）</option>
+        <option value="A5">A5（14.8×21 cm）</option><option value="Letter">Letter（21.6×27.9 cm）</option></select></div>
+      <div class="fld"><span class="lb">方向</span>
+        <button class="sm on" data-or="auto">自動</button><button class="sm" data-or="p">▯ 直向</button><button class="sm" data-or="l">▭ 橫向</button></div>
+    </div></div><div class="gname">紙張</div></div>
+    <div class="grp"><div class="gbody"><div class="col">
+      <div class="fld"><span class="lb">四周白邊</span><input type="number" id="margin" min="3" max="30" step="0.5" value="8"> mm</div>
+      <div class="fld"><span class="lb">重疊邊</span><input type="number" id="overlap" min="0" max="50" step="1" value="10"> mm</div>
+      <div class="note">白邊＝印表機印不到的地方；重疊＝相鄰兩張重複印的寬度（對齊、塗膠用）</div>
+    </div>
+    <div class="col">
+      <button class="sm deskonly" data-act="printerMargin"><span class="ic">🖨</span>抓印表機邊界</button>
+      <div class="fld deskonly"><select id="printerSel" style="max-width:170px"><option value="">（預設印表機）</option></select></div>
+      <button class="sm" data-act="testPage"><span class="ic">📏</span>邊界測試頁</button>
+      <button class="sm" data-act="marginHelp"><span class="ic">❔</span>要留多少邊？</button>
+    </div></div><div class="gname">邊界</div></div>
+    <div class="grp"><div class="gbody"><div class="col">
+      <div class="fld"><span class="lb">決定方式</span><select id="mode">
+        <option value="cols">指定橫向幾張</option><option value="grid">指定幾欄×幾列</option><option value="width">指定成品寬度</option></select></div>
+      <div class="fld" id="rowCols"><span class="lb">橫向</span><input type="number" id="cols" min="1" max="30" value="2"> 張（直向自動）</div>
+      <div class="fld hide" id="rowGrid"><span class="lb">欄×列</span><input type="number" id="gc" min="1" max="30" value="2">×<input type="number" id="gr" min="1" max="30" value="2"></div>
+      <div class="fld hide" id="rowWidth"><span class="lb">成品寬</span><input type="number" id="tw" min="5" max="2000" value="100"> 公分</div>
+    </div></div><div class="gname">海報大小</div></div>
+  </div>
+
+  <!-- 拼貼 -->
+  <div class="pane" id="p-tile">
+    <div class="grp"><div class="gbody"><div class="col">
+      <label class="ck"><input type="checkbox" id="optCut" checked>裁切線（剪白邊用）</label>
+      <label class="ck"><input type="checkbox" id="optMark" checked>對位記號與重疊虛線</label>
+      <label class="ck"><input type="checkbox" id="optLabel" checked>位置標示（A1、B2…）＋小地圖</label>
+    </div><div class="col">
+      <label class="ck"><input type="checkbox" id="optGuide" checked>第一頁加印拼貼說明</label>
+      <label class="ck"><input type="checkbox" id="optSkip" checked>略過完全空白的頁</label>
+      <label class="ck"><input type="checkbox" id="optRaster">相容模式（PDF 轉成圖片輸出）</label>
+    </div></div><div class="gname">拼貼輔助</div></div>
+    <div class="grp"><div class="gbody">
+      <button class="big" data-act="howto"><span class="ic">📖</span>怎麼<br>拼貼</button>
+    </div><div class="gname">說明</div></div>
+  </div>
+
+  <!-- 檢視 -->
+  <div class="pane" id="p-view">
+    <div class="grp"><div class="gbody">
+      <button class="big on" data-view="poster"><span class="ic">🖼</span>拼好的<br>樣子</button>
+      <button class="big" data-view="sheets"><span class="ic">📑</span>逐張<br>檢視</button>
+    </div><div class="gname">檢視模式</div></div>
+    <div class="grp"><div class="gbody">
+      <button class="big" data-act="zoomFit"><span class="ic">🔍</span>整頁</button>
+      <button class="big" data-act="zoom100"><span class="ic">1:1</span>100%</button>
+    </div><div class="gname">縮放</div></div>
+  </div>
+</div>
+
+<div id="bar"><span id="barText"></span><button class="x" onclick="this.parentNode.className=''">✕</button></div>
+
+<div id="stage">
+  <div id="empty">
+    <div style="font-size:16px;color:#333">把大圖拆成多張紙，印出來拼成海報</div>
+    <button class="big" data-act="open">📂 開啟檔案</button>
+    <div>或直接把檔案拖進來</div>
+    <div id="emptyFmt" style="font-size:12px">支援：圖片（JPG、PNG…）、PDF<br>Word／Excel 請先「另存新檔 → PDF」</div>
+  </div>
+  <div id="cvWrap" class="hide"><canvas id="cv"></canvas></div>
+</div>
+
+<div class="status">
+  <span id="stSheets">尚未開啟檔案</span>
+  <span id="stSize"></span>
+  <span id="stMargin" class="opt"></span>
+  <span id="stDpi" class="opt"></span>
+  <span class="sp"></span>
+  <span class="zoom"><button data-act="zoomOut">－</button><input type="range" id="zoom" min="25" max="400" value="100"><button data-act="zoomIn">＋</button><span id="zoomTxt">100%</span></span>
+</div>
+
+<!-- 後台 -->
+<div id="back">
+  <nav>
+    <button class="backbtn" data-act="closeBack">⮌</button>
+    <button data-act="open">📂 開啟</button>
+    <button data-act="pdf">💾 匯出 PDF</button>
+    <button data-act="print">🖨 列印</button>
+    <button data-act="testPage">📏 邊界測試頁</button>
+    <button data-act="about">ℹ 關於</button>
+  </nav>
+  <div class="bc" id="backBody"></div>
+</div>
+
+<div id="dlg"><div class="box"><div class="hd" id="dlgT"></div><div class="bd" id="dlgB"></div><div class="ft" id="dlgF"></div></div></div>
+<div class="busy" id="busy">處理中，請稍候…</div>
+<input type="file" id="file" class="hide">
+
+<script>/*PDFLIB*/</script>
+<script>/*PDFJS*/</script>
+<script id="pdfworker" type="text/js-worker">/*PDFWORKER*/</script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const VER='v1.1';
+const PAPERS={A4:[210,297],A3:[297,420],B4:[257,364],B5:[182,257],A5:[148,210],Letter:[215.9,279.4]};
+const MM=72/25.4;
+const desk=window.desktopBridge||null;
+const OFFICE_EXT=['doc','docx','rtf','odt','xls','xlsx','xlsm','csv','ods','ppt','pptx','odp'];
+const CREDIT='設計：屏東縣復興國小 專輔老師 張育宏與Claude共同協作';
+const EMAIL='yuhungcareu@gmail.com';
+
+try{ pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([$('#pdfworker').textContent],{type:'text/javascript'})); }catch(e){}
+if(desk){ document.body.classList.add('desk'); $('#emptyFmt').innerHTML='支援：圖片、PDF、Word、Excel、PowerPoint<br>（Office 檔會自動用電腦上的 Office 轉檔）'; }
+
+const S={src:null, rot:0, orient:'auto', view:'poster', zoom:1, adj:{k:1,dx:0,dy:0}};
+
+// ---------- 介面小工具 ----------
+function msg(t,type){ const b=$('#bar'); if(!t){b.className='';return;} b.className='show '+(type||'info'); $('#barText').innerHTML=t; }
+function busy(on,t){ const b=$('#busy'); b.textContent=t||'處理中，請稍候…'; b.classList.toggle('show',!!on); }
+function dialog(title, html, buttons){
+  $('#dlgT').textContent=title; $('#dlgB').innerHTML=html; const f=$('#dlgF'); f.innerHTML='';
+  (buttons||[{t:'確定',pri:true}]).forEach(b=>{ const e=document.createElement('button'); e.className='btn'+(b.pri?' pri':''); e.textContent=b.t;
+    e.onclick=()=>{ $('#dlg').classList.remove('show'); b.fn&&b.fn(); }; f.appendChild(e); });
+  $('#dlg').classList.add('show');
+}
+function num(id,def,min,max){ let v=parseFloat($(id).value); if(!isFinite(v)) v=def; return Math.min(max,Math.max(min,v)); }
+function extOf(n){ const m=/\.([^.]+)$/.exec(n||''); return m?m[1].toLowerCase():''; }
+function baseName(n){ return (n||'海報').replace(/\.[^.]+$/,''); }
+function rowLetter(j){ let s=''; j++; while(j>0){ const r=(j-1)%26; s=String.fromCharCode(65+r)+s; j=Math.floor((j-1)/26);} return s; }
+function tileLabel(i,j){ return rowLetter(j)+(i+1); }
+function fmtCm(mm){ return (mm/10).toFixed(mm<1000?1:0); }
+
+// ---------- 索引標籤 ----------
+$('#tabs').addEventListener('click',e=>{ const t=e.target.closest('.tab'); if(!t) return;
+  if(t.id==='tabFile'){ openBack('info'); return; }
+  $$('.tab[data-p]').forEach(x=>x.classList.toggle('on',x===t)); $$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.p)); });
+
+// ---------- 動作 ----------
+const ACT={
+  open:()=>{ closeBack(); $('#file').click(); },
+  pgPrev:()=>goPage(S.src&&S.src.page-1), pgNext:()=>goPage(S.src&&S.src.page+1),
+  rotL:()=>{ S.rot=(S.rot+3)%4; resetAdj(); update(); }, rotR:()=>{ S.rot=(S.rot+1)%4; resetAdj(); update(); },
+  center:()=>{ S.adj.dx=0; S.adj.dy=0; update(); },
+  alT:()=>{ S.adj.dy-=S.layout.oy; update(); }, alB:()=>{ const L=S.layout; S.adj.dy+=L.areaH-(L.oy+L.h); update(); },
+  alL:()=>{ S.adj.dx-=S.layout.ox; update(); }, alR:()=>{ const L=S.layout; S.adj.dx+=L.areaW-(L.ox+L.w); update(); },
+  zin:()=>{ S.adj.k=Math.min(4,Math.round(S.adj.k*100+10)/100); update(); }, zout:()=>{ S.adj.k=Math.max(0.1,Math.round(S.adj.k*100-10)/100); update(); },
+  fit:()=>{ resetAdj(); update(); },
+  pdf:()=>{ closeBack(); exportPdf(); }, print:()=>{ closeBack(); printPdf(); },
+  zoomFit:()=>setZoom(1), zoom100:()=>setZoom(S.zoom100||1),
+  zoomIn:()=>setZoom(S.zoom*1.15), zoomOut:()=>setZoom(S.zoom/1.15),
+  testPage:()=>{ closeBack(); marginTestPage(); },
+  marginHelp:()=>marginHelp(), printerMargin:()=>printerMargin(), howto:()=>howto(),
+  closeBack:()=>closeBack(), about:()=>openBack('about')
+};
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(b&&!b.disabled){ const f=ACT[b.dataset.act]; if(f) f(); } });
+$$('[data-or]').forEach(b=>b.onclick=()=>{ S.orient=b.dataset.or; $$('[data-or]').forEach(x=>x.classList.toggle('on',x===b)); update(); });
+$$('[data-view]').forEach(b=>b.onclick=()=>{ S.view=b.dataset.view; $$('[data-view]').forEach(x=>x.classList.toggle('on',x===b)); S.zoom=1; update(); });
+$('#mode').addEventListener('change',()=>{ const m=$('#mode').value;
+  $('#rowCols').classList.toggle('hide',m!=='cols'); $('#rowGrid').classList.toggle('hide',m!=='grid'); $('#rowWidth').classList.toggle('hide',m!=='width'); resetAdj(); update(); });
+['#paper','#margin','#overlap','#cols','#gc','#gr','#tw','#optCut','#optMark','#optLabel','#optGuide','#optSkip','#optRaster'].forEach(id=>{ $(id).addEventListener('input',update); $(id).addEventListener('change',update); });
+$('#scalePct').addEventListener('change',()=>{ S.adj.k=num('#scalePct',100,10,400)/100; update(); });
+$('#pgNum').addEventListener('change',()=>goPage(parseInt($('#pgNum').value)));
+$('#zoom').addEventListener('input',()=>setZoom($('#zoom').value/100));
+function resetAdj(){ S.adj={k:1,dx:0,dy:0}; }
+function setZoom(z){ S.zoom=Math.min(4,Math.max(0.25,z)); if(S.src) draw(); $('#zoom').value=Math.round(S.zoom*100); $('#zoomTxt').textContent=Math.round(S.zoom*100)+'%'; }
+
+// ---------- 後台 ----------
+function openBack(which){
+  const b=$('#backBody');
+  if(which==='about'){
+    b.innerHTML=`<h2>關於</h2><div class="card"><b>分割列印小幫手 ${VER}</b><br>把大圖拆成多張紙印出，再拼成海報。<br>${CREDIT}<br>${EMAIL}<br><b>免費使用，請勿拿來營利。</b><br>檔案只在你的電腦／手機上處理，不會上傳到任何地方。</div>`;
+  }else{
+    const s=S.src, L=S.layout;
+    b.innerHTML=`<h2>資訊</h2><div class="card">${s?`檔案：<b>${s.name}</b><br>成品大小：約 ${fmtCm(L.w)} × ${fmtCm(L.h)} 公分<br>紙張：${S.opts.paper}（${L.land?'橫向':'直向'}），${L.cols} 欄 × ${L.rows} 列，共 ${usedTiles().length} 張<br>每張四周白邊 ${L.m} mm，相鄰重疊 ${L.ov} mm`:'尚未開啟檔案。按左邊「開啟」選一個圖片或 PDF。'}</div>
+      <div class="card">⚠ 列印時請選「<b>實際大小</b>」或「<b>100%</b>」，不要選「縮放至適合頁面」。</div>`;
+  }
+  $('#back').classList.add('show');
+}
+function closeBack(){ $('#back').classList.remove('show'); }
+
+// ---------- 讀檔 ----------
+$('#file').addEventListener('change',e=>{ if(e.target.files[0]) loadFile(e.target.files[0]); e.target.value=''; });
+const stage=$('#stage');
+['dragenter','dragover'].forEach(t=>stage.addEventListener(t,e=>{ if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();stage.classList.add('drag');} }));
+stage.addEventListener('dragleave',e=>{ if(e.target===stage) stage.classList.remove('drag'); });
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{ e.preventDefault(); stage.classList.remove('drag'); const f=e.dataTransfer&&e.dataTransfer.files[0]; if(f) loadFile(f); });
+
+async function loadFile(file){
+  msg('');
+  const ext=extOf(file.name);
+  try{
+    let bytes=new Uint8Array(await file.arrayBuffer());
+    if(OFFICE_EXT.includes(ext)){
+      if(!desk){ msg('網頁版不能直接讀 Word／Excel／PowerPoint。請在 Office 按「<b>檔案 → 另存新檔 → 存檔類型選 PDF</b>」，再開啟那個 PDF。（Windows 版可以直接讀）','info'); return; }
+      busy(true,'正在用 Office 把檔案轉成 PDF…（第一次可能要 10～30 秒）');
+      try{ bytes=new Uint8Array(await desk.convertOffice(bytes,ext)); } finally{ busy(false); }
+      await loadPdf(bytes,file.name);
+    }else if(ext==='pdf'||file.type==='application/pdf'){ await loadPdf(bytes,file.name); }
+    else if(file.type.startsWith('image/')||['jpg','jpeg','png','gif','bmp','webp','jfif'].includes(ext)){ await loadImage(bytes,file.name,file.type); }
+    else { msg('這個檔案格式不支援，請選圖片或 PDF。','err'); return; }
+    S.rot=0; resetAdj(); S.zoom=1;
+    $('#docName').textContent=file.name;
+    update();
+  }catch(err){ console.error(err); busy(false); msg('讀取檔案失敗：'+(err&&err.message||err),'err'); }
+}
+function jpegOrientation(b){
+  if(b[0]!==0xFF||b[1]!==0xD8) return 1; let p=2;
+  while(p+4<b.length){ if(b[p]!==0xFF) return 1; const mk=b[p+1], len=(b[p+2]<<8)|b[p+3];
+    if(mk===0xE1&&b[p+4]===0x45&&b[p+5]===0x78&&b[p+6]===0x69&&b[p+7]===0x66){
+      const t=p+10, le=b[t]===0x49;
+      const r16=o=>le?(b[o]|(b[o+1]<<8)):((b[o]<<8)|b[o+1]);
+      const r32=o=>le?(b[o]|(b[o+1]<<8)|(b[o+2]<<16)|(b[o+3]<<24))>>>0:((b[o]<<24)|(b[o+1]<<16)|(b[o+2]<<8)|b[o+3])>>>0;
+      const ifd=t+r32(t+4), n=r16(ifd);
+      for(let k=0;k<n;k++){ const e=ifd+2+k*12; if(r16(e)===0x0112) return r16(e+8); } return 1; }
+    if(mk===0xDA) return 1; p+=2+len; }
+  return 1;
+}
+function loadImgEl(url){ return new Promise((ok,no)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>no(new Error('圖片無法開啟（格式可能不支援）')); im.src=url; }); }
+function canvasToBytes(cv,mime,q){ return new Promise(ok=>cv.toBlob(b=>b.arrayBuffer().then(a=>ok(new Uint8Array(a))),mime,q)); }
+async function loadImage(bytes,name,type){
+  const isJpg=bytes[0]===0xFF&&bytes[1]===0xD8, isPng=bytes[0]===0x89&&bytes[1]===0x50;
+  const img=await loadImgEl(URL.createObjectURL(new Blob([bytes],{type:type||'image/*'})));
+  let out=bytes, mime=isJpg?'jpg':isPng?'png':null;
+  if(!mime||(isJpg&&jpegOrientation(bytes)!==1)){
+    const cv=document.createElement('canvas'); cv.width=img.naturalWidth; cv.height=img.naturalHeight;
+    const cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(img,0,0);
+    if(isJpg){ out=await canvasToBytes(cv,'image/jpeg',0.95); mime='jpg'; } else { out=await canvasToBytes(cv,'image/png'); mime='png'; }
+  }
+  S.src={kind:'image',name,bytes:out,mime,preview:img,pxW:img.naturalWidth,pxH:img.naturalHeight,srcRot:0};
+}
+async function loadPdf(bytes,name){
+  busy(true,'正在開啟 PDF…');
+  try{
+    const doc=await pdfjsLib.getDocument({data:bytes.slice(0)}).promise;
+    S.src={kind:'pdf',name,bytes,pdfjs:doc,pageCount:doc.numPages,page:1};
+    $('#pgTot').textContent=doc.numPages; $('#pgNum').max=doc.numPages; $('#pgNum').value=1;
+    await loadPdfPage(1);
+  }finally{ busy(false); }
+}
+async function loadPdfPage(n){
+  const src=S.src; src.page=n;
+  const pg=await src.pdfjs.getPage(n);
+  const rot=((pg.rotate%360)+360)%360;
+  const v=pg.getViewport({scale:1,rotation:rot});
+  const sc=Math.min(4,1800/Math.max(v.width,v.height));
+  const vp=pg.getViewport({scale:sc,rotation:rot});
+  const cv=document.createElement('canvas'); cv.width=Math.round(vp.width); cv.height=Math.round(vp.height);
+  const cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height);
+  await pg.render({canvasContext:cx,viewport:vp}).promise;
+  Object.assign(src,{preview:cv,srcRot:rot/90,pxW:v.width,pxH:v.height,pdfPage:pg});
+}
+async function goPage(n){
+  if(!S.src||S.src.kind!=='pdf') return;
+  n=Math.max(1,Math.min(S.src.pageCount,n||1)); $('#pgNum').value=n;
+  busy(true); try{ await loadPdfPage(n); }finally{ busy(false); } resetAdj(); update();
+}
+
+// ---------- 版面計算（mm） ----------
+function readOpts(){
+  return { paper:$('#paper').value, orient:S.orient, mode:$('#mode').value,
+    cols:Math.round(num('#cols',2,1,30)), gc:Math.round(num('#gc',2,1,30)), gr:Math.round(num('#gr',2,1,30)), tw:num('#tw',100,5,2000)*10,
+    margin:num('#margin',8,3,30), overlap:num('#overlap',10,0,50),
+    cut:$('#optCut').checked, mark:$('#optMark').checked, label:$('#optLabel').checked,
+    guide:$('#optGuide').checked, skip:$('#optSkip').checked, raster:$('#optRaster').checked };
+}
+function layoutFor(o,aspect,land,adj){
+  let [pw,ph]=PAPERS[o.paper]; if(land) [pw,ph]=[ph,pw];
+  const m=o.margin, cw=pw-2*m, ch=ph-2*m;
+  const ov=Math.min(o.overlap,cw*0.45,ch*0.45), sx=cw-ov, sy=ch-ov;
+  let cols,rows,w,h;
+  if(o.mode==='cols'){ cols=o.cols; w=cols*sx+ov; h=w/aspect; rows=Math.max(1,Math.ceil((h-ov)/sy-1e-9)); }
+  else if(o.mode==='grid'){ cols=o.gc; rows=o.gr; const aw=cols*sx+ov, ah=rows*sy+ov; w=Math.min(aw,ah*aspect); h=w/aspect; }
+  else { w=o.tw; h=w/aspect; cols=Math.max(1,Math.ceil((w-ov)/sx-1e-9)); rows=Math.max(1,Math.ceil((h-ov)/sy-1e-9)); }
+  const areaW=cols*sx+ov, areaH=rows*sy+ov;
+  const w2=w*adj.k, h2=h*adj.k;
+  const ox=(areaW-w2)/2+adj.dx, oy=(areaH-h2)/2+adj.dy;
+  w=w2; h=h2;
+  const tiles=[];
+  for(let j=0;j<rows;j++) for(let i=0;i<cols;i++){
+    const x0=i*sx, y0=j*sy;
+    const ix=Math.min(x0+cw,ox+w)-Math.max(x0,ox), iy=Math.min(y0+ch,oy+h)-Math.max(y0,oy);
+    tiles.push({i,j,x0,y0,label:tileLabel(i,j),empty:!(ix>0.5&&iy>0.5)});
+  }
+  return {pw,ph,land,m,cw,ch,ov,sx,sy,cols,rows,w,h,areaW,areaH,ox,oy,tiles};
+}
+function computeLayout(o){
+  const s=S.src, odd=S.rot%2===1, aspect=(odd?s.pxH:s.pxW)/(odd?s.pxW:s.pxH), adj=S.adj;
+  if(o.orient==='p') return layoutFor(o,aspect,false,adj);
+  if(o.orient==='l') return layoutFor(o,aspect,true,adj);
+  const z={k:1,dx:0,dy:0};
+  const a=layoutFor(o,aspect,false,z), b=layoutFor(o,aspect,true,z);
+  const cnt=L=>L.tiles.filter(t=>!(o.skip&&t.empty)).length;
+  const land = o.mode==='grid' ? (b.w*b.h>a.w*a.h*1.001) : (cnt(b)<cnt(a));
+  return layoutFor(o,aspect,land,adj);
+}
+function usedTiles(){ const o=S.opts; return S.layout.tiles.filter(t=>!(o.skip&&t.empty)); }
+
+// ---------- 更新畫面 ----------
+function update(){
+  const has=!!S.src;
+  $$('.need').forEach(b=>b.disabled=!has);
+  $$('.need-pdf').forEach(b=>b.disabled=!(has&&S.src.kind==='pdf'&&S.src.pageCount>1));
+  $('#gPage').style.display=(has&&S.src.kind==='pdf'&&S.src.pageCount>1)?'':'none';
+  if(!has) return;
+  const o=readOpts(); S.opts=o; S.layout=computeLayout(o);
+  const L=S.layout, odd=S.rot%2===1;
+  $('#scalePct').value=Math.round(S.adj.k*100);
+  $('#stSheets').textContent=`${usedTiles().length} 張 ${o.paper}（${L.land?'橫向':'直向'}，${L.cols} 欄 × ${L.rows} 列）`;
+  $('#stSize').textContent=`成品 ${fmtCm(L.w)} × ${fmtCm(L.h)} 公分`;
+  $('#stMargin').textContent=`四周白邊 ${L.m} mm｜重疊 ${L.ov} mm`;
+  if(S.src.kind==='image'){
+    const dpi=Math.round((odd?S.src.pxH:S.src.pxW)/(L.w/25.4));
+    $('#stDpi').innerHTML=dpi<100?`<span class="warn">解析度約 ${dpi} dpi（會有點模糊）</span>`:`解析度約 ${dpi} dpi`;
+  }else $('#stDpi').textContent=`放大 ${Math.round(L.w/((odd?S.src.pxH:S.src.pxW)/MM)*100)}%（向量，不會糊）`;
+  const out = L.ox< -0.5 || L.oy< -0.5 || L.ox+L.w>L.areaW+0.5 || L.oy+L.h>L.areaH+0.5;
+  if(out) $('#stDpi').innerHTML+='　<span class="warn">⚠ 圖片超出紙張，超出的部分不會印（可到「版面配置」加張數）</span>';
+  draw();
+}
+
+function drawRotated(cx,src,rot,bx,by,W,H){
+  cx.save(); cx.translate(bx+W/2,by+H/2); cx.rotate(rot*Math.PI/2);
+  const uw=rot%2?H:W, uh=rot%2?W:H; cx.drawImage(src,-uw/2,-uh/2,uw,uh); cx.restore();
+}
+const GAP=14; // 逐張檢視時紙張間距 mm
+function viewSize(L){ return S.view==='sheets' ? [L.cols*L.pw+(L.cols-1)*GAP, L.rows*L.ph+(L.rows-1)*GAP] : [L.areaW,L.areaH]; }
+function draw(){
+  const L=S.layout,o=S.opts; if(!L) return;
+  $('#empty').classList.add('hide'); $('#cvWrap').classList.remove('hide');
+  const cv=$('#cv'); const [VW,VH]=viewSize(L);
+  const availW=Math.max(200,stage.clientWidth-(innerWidth<760?24:56)), availH=Math.max(200,stage.clientHeight-(innerWidth<760?24:56));
+  const fit=Math.min(availW/VW, availH/VH);
+  S.zoom100 = (96/25.4)/fit;             // 實際大小（螢幕 96dpi）
+  const k=fit*S.zoom; S.k=k;
+  const dpr=Math.min(3,window.devicePixelRatio||1);
+  const maxPx=8000/dpr; const kk=Math.min(k, maxPx/Math.max(VW,VH));
+  cv.width=Math.round(VW*kk*dpr); cv.height=Math.round(VH*kk*dpr);
+  cv.style.width=Math.round(VW*k)+'px'; cv.style.height=Math.round(VH*k)+'px';
+  const cx=cv.getContext('2d'); cx.setTransform(kk*dpr,0,0,kk*dpr,0,0);
+  cv.classList.add('move');
+  const lw=1/kk;
+  if(S.view==='poster'){
+    cx.fillStyle='#fff'; cx.shadowColor='rgba(0,0,0,.25)'; cx.shadowBlur=6*lw; cx.fillRect(0,0,L.areaW,L.areaH); cx.shadowColor='transparent';
+    drawRotated(cx,S.src.preview,S.rot,L.ox,L.oy,L.w,L.h);
+    cx.fillStyle='rgba(24,90,189,.16)';
+    for(let i=1;i<L.cols;i++) cx.fillRect(i*L.sx,0,L.ov,L.areaH);
+    for(let j=1;j<L.rows;j++) cx.fillRect(0,j*L.sy,L.areaW,L.ov);
+    for(const t of L.tiles){
+      const skip=o.skip&&t.empty;
+      if(skip){ cx.fillStyle='rgba(120,120,120,.35)'; cx.fillRect(t.x0,t.y0,L.cw,L.ch); }
+      cx.strokeStyle='rgba(200,30,60,.9)'; cx.lineWidth=lw*1.5; cx.strokeRect(t.x0+lw,t.y0+lw,L.cw-2*lw,L.ch-2*lw);
+      label(cx,skip?'略過':t.label,t.x0+L.cw/2,t.y0+L.ch/2,Math.min(L.cw,L.ch)*0.16);
+    }
+  }else{
+    cx.fillStyle='#e9e9e9'; cx.fillRect(0,0,VW,VH);
+    for(const t of L.tiles){
+      const px=t.i*(L.pw+GAP), py=t.j*(L.ph+GAP), skip=o.skip&&t.empty;
+      cx.save(); cx.shadowColor='rgba(0,0,0,.3)'; cx.shadowBlur=5*lw; cx.shadowOffsetY=1.5*lw; cx.fillStyle='#fff'; cx.fillRect(px,py,L.pw,L.ph); cx.restore();
+      cx.save(); cx.beginPath(); cx.rect(px+L.m,py+L.m,L.cw,L.ch); cx.clip();
+      drawRotated(cx,S.src.preview,S.rot,px+L.m+L.ox-t.x0,py+L.m+L.oy-t.y0,L.w,L.h);
+      cx.fillStyle='rgba(24,90,189,.16)';
+      if(t.i<L.cols-1) cx.fillRect(px+L.m+L.cw-L.ov,py+L.m,L.ov,L.ch);
+      if(t.j<L.rows-1) cx.fillRect(px+L.m,py+L.m+L.ch-L.ov,L.cw,L.ov);
+      cx.restore();
+      cx.setLineDash([3*lw,3*lw]); cx.strokeStyle='#999'; cx.lineWidth=lw; cx.strokeRect(px+L.m,py+L.m,L.cw,L.ch); cx.setLineDash([]);
+      cx.fillStyle='#c81e3c'; cx.font=`bold ${Math.max(3,L.m*0.6)}px sans-serif`; cx.textAlign='left'; cx.textBaseline='middle';
+      cx.fillText(t.label,px+L.m,py+L.m/2);
+      if(skip){ cx.fillStyle='rgba(120,120,120,.45)'; cx.fillRect(px,py,L.pw,L.ph); label(cx,'略過不印',px+L.pw/2,py+L.ph/2,L.pw*0.1); }
+    }
+  }
+}
+function label(cx,txt,x,y,fs){
+  cx.font=`bold ${fs}px sans-serif`; cx.textAlign='center'; cx.textBaseline='middle';
+  cx.lineWidth=fs*0.12; cx.strokeStyle='rgba(255,255,255,.85)'; cx.strokeText(txt,x,y);
+  cx.fillStyle='rgba(200,30,60,.85)'; cx.fillText(txt,x,y);
+}
+window.addEventListener('resize',()=>{ clearTimeout(window.__rz); window.__rz=setTimeout(()=>S.src&&draw(),120); });
+
+// ---------- 拖曳排位置／滾輪縮放 ----------
+(function(){
+  const cv=$('#cv'); let drag=null; const pts=new Map(); let pinch=null;
+  cv.addEventListener('pointerdown',e=>{ if(!S.src) return; cv.setPointerCapture(e.pointerId); pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pts.size===2){ const [a,b]=[...pts.values()]; pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),k:S.adj.k}; drag=null; }
+    else { drag={x:e.clientX,y:e.clientY,dx:S.adj.dx,dy:S.adj.dy}; cv.classList.add('moving'); } });
+  cv.addEventListener('pointermove',e=>{ if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pinch&&pts.size===2){ const [a,b]=[...pts.values()]; const d=Math.hypot(a[0]-b[0],a[1]-b[1]); S.adj.k=Math.min(4,Math.max(0.1,pinch.k*d/pinch.d)); update(); return; }
+    if(!drag) return;
+    S.adj.dx=drag.dx+(e.clientX-drag.x)/S.k; S.adj.dy=drag.dy+(e.clientY-drag.y)/S.k;
+    // 靠近置中時自動吸附
+    if(Math.abs(S.adj.dx)<3/S.k*4) S.adj.dx=0; if(Math.abs(S.adj.dy)<3/S.k*4) S.adj.dy=0;
+    update(); });
+  const end=e=>{ pts.delete(e.pointerId); if(pts.size<2) pinch=null; if(!pts.size){ drag=null; cv.classList.remove('moving'); } };
+  cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+  stage.addEventListener('wheel',e=>{ if(!S.src||!e.ctrlKey) return; e.preventDefault(); setZoom(S.zoom*(e.deltaY<0?1.1:1/1.1)); },{passive:false});
+  document.addEventListener('keydown',e=>{
+    if(!S.src||/INPUT|SELECT/.test(document.activeElement.tagName)) return;
+    const st=e.shiftKey?10:1; let hit=true;
+    if(e.key==='ArrowLeft') S.adj.dx-=st; else if(e.key==='ArrowRight') S.adj.dx+=st;
+    else if(e.key==='ArrowUp') S.adj.dy-=st; else if(e.key==='ArrowDown') S.adj.dy+=st;
+    else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'){ e.preventDefault(); printPdf(); return; }
+    else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='o'){ e.preventDefault(); $('#file').click(); return; }
+    else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){ e.preventDefault(); exportPdf(); return; }
+    else hit=false;
+    if(hit){ e.preventDefault(); update(); }
+  });
+})();
+
+// ---------- 邊界 ----------
+function marginHelp(){
+  dialog('每張要留多少白邊？',`
+    <p>大部分印表機紙張四周有一圈<b>印不到</b>的地方，所以每張都要留白邊，不然邊緣的畫面會被吃掉，拼起來就少一塊。</p>
+    <ul style="padding-left:20px;margin:6px 0">
+      <li>一般雷射印表機：約 <b>4～6 mm</b></li>
+      <li>一般噴墨印表機：約 <b>3～5 mm</b>（下緣常常比較寬，可能 10 mm 以上）</li>
+      <li>不確定的話：設 <b>8～10 mm</b> 最保險（本程式預設 8 mm）</li>
+    </ul>
+    <p><b>最準的方法：</b>按「邊界測試頁」印一張，看四邊最外面那一圈<b>完整印出來</b>的數字是幾 mm，白邊設定比它<b>多 1～2 mm</b> 就好。</p>
+    <p class="deskonly" style="display:block">Windows 版也可以按「<b>抓印表機邊界</b>」，直接讀印表機驅動程式的設定。</p>
+    <p style="color:#666">重疊邊建議 8～15 mm：越寬越好對齊、黏起來越牢，但會多用一點紙。</p>`,
+    [{t:'印邊界測試頁',fn:marginTestPage},{t:'知道了',pri:true}]);
+}
+async function printerMargin(){
+  if(!desk||!desk.getPrinters) return;
+  busy(true,'正在讀取印表機設定…');
+  let list; try{ list=await desk.getPrinters(); }catch(e){ busy(false); msg('讀不到印表機設定：'+(e.message||e),'err'); return; } busy(false);
+  if(!list||!list.length){ msg('這台電腦找不到印表機。','err'); return; }
+  const sel=$('#printerSel'); const cur=sel.value;
+  sel.innerHTML=list.map(p=>`<option value="${p.name.replace(/"/g,'&quot;')}">${p.isDefault?'★ ':''}${p.name}</option>`).join('');
+  const p=list.find(x=>x.name===cur)||list.find(x=>x.isDefault)||list[0]; sel.value=p.name;
+  showPrinter(p, list);
+  sel.onchange=()=>showPrinter(list.find(x=>x.name===sel.value), list);
+}
+function showPrinter(p){
+  const mm=v=>Math.round(v*0.254*10)/10;   // 1/100 吋 → mm
+  const L=mm(p.ax), T=mm(p.ay), R=mm(p.pw-p.ax-p.aw), B=mm(p.ph-p.ay-p.ah);
+  const mx=Math.max(L,T,R,B), sug=Math.max(3,Math.ceil(mx+1.5));
+  const virt=/pdf|xps|onenote|fax|傳真/i.test(p.name);
+  dialog('印表機邊界：'+p.name,`
+    <table style="border-collapse:collapse;margin:4px 0 10px">
+      <tr><td style="padding:2px 12px 2px 0">紙張</td><td>${p.paper||''}</td></tr>
+      <tr><td style="padding:2px 12px 2px 0">印不到的範圍</td><td>上 <b>${T}</b>　下 <b>${B}</b>　左 <b>${L}</b>　右 <b>${R}</b>（mm）</td></tr>
+    </table>
+    ${virt?'<p style="color:#b45309">⚠ 這是虛擬印表機（存成 PDF／XPS 之類），邊界是 0，不代表真的印表機。請選實際要印的那台。</p>':''}
+    <p>建議白邊設定：<b style="font-size:18px;color:#185abd">${sug} mm</b>（最大值 ${mx} mm 再多留一點）</p>
+    <p style="color:#666;font-size:13px">驅動程式回報的值有時不準，重要的海報建議再印一張「邊界測試頁」確認。</p>`,
+    [{t:'取消'},{t:`套用 ${sug} mm`,pri:true,fn:()=>{ $('#margin').value=sug;
+      const ps={9:'A4',8:'A3',12:'B4',13:'B5',11:'A5',1:'Letter'}[p.kind]; if(ps&&$('#paper').value!==ps){ $('#paper').value=ps; }
+      update(); msg(`已套用印表機「${p.name}」的邊界：四周白邊 ${sug} mm。`,'ok'); }}]);
+}
+async function marginTestPage(){
+  const {PDFDocument,rgb,StandardFonts}=PDFLib; const o=readOpts();
+  let [pw,ph]=PAPERS[o.paper];
+  const out=await PDFDocument.create(); const f=await out.embedFont(StandardFonts.HelveticaBold);
+  const page=out.addPage([pw*MM,ph*MM]); const P=v=>v*MM;
+  const cols=[rgb(.85,.1,.2),rgb(.1,.35,.8)];
+  for(let d=1; d<=15; d++){
+    const c=cols[d%2], t=d%5===0?0.9:0.4;
+    page.drawRectangle({x:P(d),y:P(d),width:P(pw-2*d),height:P(ph-2*d),borderColor:c,borderWidth:t,opacity:0});
+    const fs=d%5===0?6:4.5, s=String(d);
+    // 數字放在四邊中間偏移處，避免重疊
+    const off=(d%3)*P(9);
+    page.drawText(s,{x:P(pw/2)-P(30)+off+(d>9?0:1),y:P(ph-d)-fs+0.5,size:fs,font:f,color:c});
+    page.drawText(s,{x:P(pw/2)-P(30)+off,y:P(d)+0.6,size:fs,font:f,color:c});
+    page.drawText(s,{x:P(d)+0.6,y:P(ph/2)-P(30)+off,size:fs,font:f,color:c});
+    page.drawText(s,{x:P(pw-d)-f.widthOfTextAtSize(s,fs)-0.6,y:P(ph/2)-P(30)+off,size:fs,font:f,color:c});
+  }
+  // 中間說明（中文用畫布畫）
+  const dpm=6, W=pw-60, H=110; const cv=document.createElement('canvas'); cv.width=W*dpm; cv.height=H*dpm;
+  const cx=cv.getContext('2d'); const F='"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif';
+  cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.fillStyle='#185abd'; cx.font=`bold ${8*dpm}px ${F}`; cx.textBaseline='top';
+  cx.fillText('印表機邊界測試頁',0,0); cx.fillStyle='#333'; cx.font=`${4.2*dpm}px ${F}`;
+  let y=14*dpm;
+  for(const s of ['1. 用「實際大小／100%」印出這一頁（不要縮放）。','2. 看紙的上、下、左、右四邊：每一圈線旁邊的數字是「離紙邊幾 mm」。',
+    '3. 每一邊找「最外面、線完整印出來」的那一圈，記下數字。','4. 四邊裡最大的那個數字，再加 1～2 mm，就是要設定的「四周白邊」。',
+    `（本頁紙張：${o.paper}　分割列印小幫手 ${VER}）`]){ y=wrapText(cx,s,0,y,W*dpm,6.4*dpm)+1.5*dpm; }
+  const img=await out.embedPng(await canvasToBytes(cv,'image/png'));
+  page.drawImage(img,{x:P(30),y:P(ph/2-H/2),width:P(W),height:P(H)});
+  await deliver(await out.save(), `邊界測試頁_${o.paper}.pdf`, true);
+}
+
+// ---------- 輸出 PDF ----------
+async function buildPdf(){
+  const {PDFDocument,rgb,degrees,StandardFonts,pushGraphicsState,popGraphicsState,rectangle,clip,endPath}=PDFLib;
+  const o=S.opts,L=S.layout,src=S.src;
+  const out=await PDFDocument.create();
+  out.setTitle(baseName(src.name)+' 分割列印'); out.setCreator('分割列印小幫手 '+VER); out.setProducer('分割列印小幫手');
+  const font=await out.embedFont(StandardFonts.HelveticaBold), font2=await out.embedFont(StandardFonts.Helvetica);
+  let emb=null, embKind='image', totalRot=S.rot;
+  if(src.kind==='pdf'&&!o.raster){
+    try{
+      const sdoc=await PDFDocument.load(src.bytes,{ignoreEncryption:true});
+      const p=sdoc.getPage(src.page-1), cb=p.getCropBox();
+      emb=await out.embedPage(p,{left:cb.x,bottom:cb.y,right:cb.x+cb.width,top:cb.y+cb.height});
+      embKind='page'; totalRot=(src.srcRot+S.rot)%4;
+    }catch(e){ console.warn('改用圖片方式',e); emb=null; }
+  }
+  if(!emb){
+    if(src.kind==='pdf'){
+      const pg=src.pdfPage, rot=src.srcRot*90, v=pg.getViewport({scale:1,rotation:rot});
+      const targetPx=Math.min(7000,(Math.max(L.w,L.h)/25.4)*200), sc=Math.max(1,targetPx/Math.max(v.width,v.height));
+      const vp=pg.getViewport({scale:sc,rotation:rot});
+      const cv=document.createElement('canvas'); cv.width=Math.round(vp.width); cv.height=Math.round(vp.height);
+      const cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height);
+      await pg.render({canvasContext:cx,viewport:vp}).promise;
+      emb=await out.embedJpg(await canvasToBytes(cv,'image/jpeg',0.92));
+    }else emb=src.mime==='png'?await out.embedPng(src.bytes):await out.embedJpg(src.bytes);
+    totalRot=S.rot;
+  }
+  if(o.guide) await addGuidePage(out,L,o);
+  const used=usedTiles(), N=used.length; let n=0;
+  const P=v=>v*MM, gray=rgb(.45,.45,.45), teal=rgb(0,.5,.6), red=rgb(.8,.1,.25);
+  for(const t of used){
+    n++;
+    const page=out.addPage([P(L.pw),P(L.ph)]), PH=L.ph;
+    const cxm=L.m+L.ox-t.x0, cym=L.m+L.oy-t.y0;
+    const bx=P(cxm), by=P(PH-(cym+L.h)), W=P(L.w), H=P(L.h);
+    page.pushOperators(pushGraphicsState(),rectangle(P(L.m),P(L.m),P(L.cw),P(L.ch)),clip(),endPath());
+    const A=((4-totalRot)%4)*90, uw=totalRot%2?H:W, uh=totalRot%2?W:H;
+    let x=bx,y=by; if(A===90){x=bx+uh;} else if(A===180){x=bx+uw;y=by+uh;} else if(A===270){y=by+uw;}
+    const opt={x,y,width:uw,height:uh,rotate:degrees(A)};
+    if(embKind==='page') page.drawPage(emb,opt); else page.drawImage(emb,opt);
+    if(o.mark&&L.ov>0){
+      const yTop=P(PH-L.m), yBot=P(L.m), xL=P(L.m), xR=P(L.m+L.cw);
+      const dl=(a,b)=>{ page.drawLine({start:a,end:b,thickness:1.8,color:rgb(1,1,1),opacity:.7}); page.drawLine({start:a,end:b,thickness:0.8,color:teal,dashArray:[4,3]}); };
+      if(t.i<L.cols-1){ const xx=P(L.m+L.cw-L.ov); dl({x:xx,y:yBot},{x:xx,y:yTop}); }
+      if(t.j<L.rows-1){ const yy=P(PH-(L.m+L.ch-L.ov)); dl({x:xL,y:yy},{x:xR,y:yy}); }
+    }
+    page.pushOperators(popGraphicsState());
+    if(o.cut){
+      page.drawRectangle({x:P(L.m),y:P(L.m),width:P(L.cw),height:P(L.ch),borderColor:gray,borderWidth:0.3,opacity:0,borderOpacity:.8});
+      const g=1, len=Math.max(1.5,L.m-2);
+      for(const [cxx,cyy] of [[L.m,L.m],[L.m+L.cw,L.m],[L.m,L.m+L.ch],[L.m+L.cw,L.m+L.ch]]){
+        const sx=cxx<=L.m?-1:1, sy=cyy<=L.m?-1:1, X=P(cxx), Y=P(PH-cyy);
+        page.drawLine({start:{x:X+sx*P(g),y:Y},end:{x:X+sx*P(g+len),y:Y},thickness:0.5,color:rgb(0,0,0)});
+        page.drawLine({start:{x:X,y:Y-sy*P(g)},end:{x:X,y:Y-sy*P(g+len)},thickness:0.5,color:rgb(0,0,0)});
+      }
+    }
+    if(o.mark&&L.ov>0){
+      const s=Math.min(2.2,L.m*0.35);
+      const tri=(x,y,dir)=>{ const a=P(s), pts=dir==='down'?[[x,y],[x-a,y+a*1.6],[x+a,y+a*1.6]]:dir==='up'?[[x,y],[x-a,y-a*1.6],[x+a,y-a*1.6]]:dir==='right'?[[x,y],[x-a*1.6,y-a],[x-a*1.6,y+a]]:[[x,y],[x+a*1.6,y-a],[x+a*1.6,y+a]];
+        page.drawSvgPath(`M${pts[0][0]},${-pts[0][1]} L${pts[1][0]},${-pts[1][1]} L${pts[2][0]},${-pts[2][1]} Z`,{x:0,y:0,color:teal}); };
+      const fs=Math.min(7,P(L.m)*0.4);
+      if(t.i<L.cols-1){ const xx=P(L.m+L.cw-L.ov); tri(xx,P(PH-L.m)+P(0.6),'down'); tri(xx,P(L.m)-P(0.6),'up');
+        page.drawText(tileLabel(t.i+1,t.j),{x:xx+P(s)+2,y:P(L.m)-fs-1,size:fs,font:font2,color:teal}); }
+      if(t.j<L.rows-1){ const yy=P(PH-(L.m+L.ch-L.ov)); tri(P(L.m)-P(0.6),yy,'right'); tri(P(L.m+L.cw)+P(0.6),yy,'left');
+        page.drawText(tileLabel(t.i,t.j+1),{x:P(L.m+L.cw)+1,y:yy-P(s)-fs-1,size:fs,font:font2,color:teal}); }
+    }
+    if(o.label){
+      const top=P(PH), mh=P(L.m), fs=Math.max(6,Math.min(14,mh*0.62)), yb=top-mh/2-fs*0.36;
+      page.drawText(t.label,{x:P(L.m),y:yb,size:fs,font,color:red});
+      const w1=font.widthOfTextAtSize(t.label,fs), info=`  ${n}/${N}   ${L.cols}x${L.rows}   ${o.paper}   margin ${L.m}mm  overlap ${L.ov}mm`, fs2=fs*0.6;
+      page.drawText(info,{x:P(L.m)+w1,y:yb,size:fs2,font:font2,color:gray});
+      const cell=Math.min(P(3.2),(mh-P(2))/L.rows,P(40)/L.cols);
+      if(cell>=P(0.8)){
+        const mw=cell*L.cols, mhh=cell*L.rows;
+        let x0=P(L.m)+w1+font2.widthOfTextAtSize(info,fs2)+P(3); if(x0+mw>P(L.pw-L.m)-P(6)) x0=P(L.pw-L.m)-P(6)-mw;
+        const y0=top-(mh-mhh)/2-mhh;
+        for(let j=0;j<L.rows;j++) for(let i=0;i<L.cols;i++)
+          page.drawRectangle({x:x0+i*cell,y:y0+(L.rows-1-j)*cell,width:cell,height:cell,color:(i===t.i&&j===t.j)?red:rgb(.93,.93,.93),borderColor:gray,borderWidth:0.25});
+      }
+    }
+  }
+  return await out.save();
+}
+async function addGuidePage(out,L,o){
+  const [pw,ph]=PAPERS[o.paper], dpm=6;
+  const cv=document.createElement('canvas'); cv.width=Math.round(pw*dpm); cv.height=Math.round(ph*dpm);
+  const cx=cv.getContext('2d'), F='"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif';
+  cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height);
+  const mx=18*dpm; let y=22*dpm;
+  cx.fillStyle='#185abd'; cx.font=`bold ${9*dpm}px ${F}`; cx.textBaseline='top'; cx.fillText('拼貼說明',mx,y); y+=14*dpm;
+  cx.fillStyle='#333'; cx.font=`${4.5*dpm}px ${F}`;
+  for(const s of [`檔案：${baseName(S.src.name)}`,`成品大小：約 ${fmtCm(L.w)} × ${fmtCm(L.h)} 公分`,
+    `紙張：${o.paper} ${L.land?'橫向':'直向'}，共 ${usedTiles().length} 張（${L.cols} 欄 × ${L.rows} 列）`,
+    `每張四周白邊 ${L.m} mm，相鄰兩張重疊 ${L.ov} mm`]){ cx.fillText(s,mx,y); y+=7.2*dpm; }
+  y+=3*dpm;
+  const boxW=pw*dpm-2*mx, boxH=Math.min(ph*dpm*0.36,boxW*L.areaH/L.areaW), k=Math.min(boxW/L.areaW,boxH/L.areaH);
+  const gx=mx+(boxW-L.areaW*k)/2, gy=y;
+  cx.save(); cx.translate(gx,gy); cx.scale(k,k);
+  cx.fillStyle='#fff'; cx.fillRect(0,0,L.areaW,L.areaH);
+  cx.save(); cx.beginPath(); cx.rect(0,0,L.areaW,L.areaH); cx.clip(); drawRotated(cx,S.src.preview,S.rot,L.ox,L.oy,L.w,L.h); cx.restore();
+  cx.fillStyle='rgba(255,255,255,.45)'; cx.fillRect(0,0,L.areaW,L.areaH);
+  for(const t of L.tiles){ const skip=o.skip&&t.empty;
+    cx.strokeStyle='#c81e3c'; cx.lineWidth=0.6/k*dpm; cx.strokeRect(t.x0,t.y0,L.cw,L.ch);
+    if(skip){ cx.fillStyle='rgba(120,120,120,.4)'; cx.fillRect(t.x0,t.y0,L.cw,L.ch); }
+    const fs=Math.min(L.cw,L.ch)*0.2; cx.font=`bold ${fs}px ${F}`; cx.textAlign='center'; cx.textBaseline='middle';
+    cx.lineWidth=fs*0.14; cx.strokeStyle='#fff'; cx.strokeText(skip?'不用印':t.label,t.x0+L.cw/2,t.y0+L.ch/2);
+    cx.fillStyle='#c81e3c'; cx.fillText(skip?'不用印':t.label,t.x0+L.cw/2,t.y0+L.ch/2); }
+  cx.restore();
+  y=gy+L.areaH*k+10*dpm; cx.textAlign='left'; cx.textBaseline='top';
+  cx.fillStyle='#185abd'; cx.font=`bold ${5.4*dpm}px ${F}`; cx.fillText('步驟',mx,y); y+=9*dpm;
+  cx.fillStyle='#333'; cx.font=`${4.3*dpm}px ${F}`;
+  for(const s of ['1. 列印時選「實際大小」或「100%」，不要選「縮放至適合頁面」。',
+    '2. 照每張上方的紅色標示排好：字母是「列」（由上往下 A、B、C…），數字是「欄」（由左往右 1、2、3…）。',
+    '3. 除了最左邊那一欄，每張都沿裁切線剪掉「左側」白邊；除了最上面那一列，每張都剪掉「上方」白邊。',
+    '4. 把剪好的紙疊到左邊（或上面）那一張上，紙緣對齊綠色虛線（白邊上的三角形指著虛線），畫面對準後黏貼。虛線外側那一條就是塗膠水的重疊區。',
+    '5. 全部拼好後，把整張海報外圍的白邊修掉。']) y=wrapText(cx,s,mx,y,pw*dpm-2*mx,6.6*dpm)+2.5*dpm;
+  cx.fillStyle='#999'; cx.font=`${3.2*dpm}px ${F}`;
+  cx.fillText(`分割列印小幫手 ${VER}｜${CREDIT}｜免費使用，請勿拿來營利`,mx,ph*dpm-14*dpm);
+  const img=await out.embedJpg(await canvasToBytes(cv,'image/jpeg',0.9));
+  out.addPage([pw*MM,ph*MM]).drawImage(img,{x:0,y:0,width:pw*MM,height:ph*MM});
+}
+function wrapText(cx,text,x,y,maxW,lh){
+  let line='', indent=0; const first=/^\d\.\s/.exec(text); if(first) indent=cx.measureText(first[0]).width; let cur=x;
+  for(const ch of text){ const test=line+ch;
+    if(cx.measureText(test).width>maxW-(cur-x)&&line){ cx.fillText(line,cur,y); y+=lh; line=ch; cur=x+indent; } else line=test; }
+  if(line){ cx.fillText(line,cur,y); y+=lh; } return y;
+}
+function outName(){ const L=S.layout, pg=S.src.kind==='pdf'&&S.src.pageCount>1?`_第${S.src.page}頁`:''; return `${baseName(S.src.name)}${pg}_分割${L.cols}x${L.rows}.pdf`; }
+async function deliver(bytes,name,print){
+  if(desk){ if(print) await desk.printPdf(bytes,name); else { const ok=await desk.savePdf(bytes,name); if(ok) msg('已存檔：'+ok,'ok'); } return; }
+  const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+  if(print){ const w=window.open(url,'_blank'); if(w){ msg('已在新分頁開啟 PDF，請從那裡列印（選「實際大小／100%」）。','ok'); return; } }
+  const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  msg(`已下載「${name}」。列印時記得選「實際大小／100%」。`,'ok');
+}
+async function exportPdf(){ if(!S.src) return; try{ update(); busy(true,'正在產生 PDF…'); const b=await buildPdf(); busy(false); await deliver(b,outName(),false); }
+  catch(e){ busy(false); console.error(e); msg('產生 PDF 失敗：'+(e.message||e)+'　可以到「拼貼」勾選「相容模式」再試一次。','err'); } }
+async function printPdf(){ if(!S.src) return; try{ update(); busy(true,'正在產生 PDF…'); const b=await buildPdf(); busy(false); await deliver(b,outName(),true); }
+  catch(e){ busy(false); console.error(e); msg('產生 PDF 失敗：'+(e.message||e),'err'); } }
+function howto(){
+  dialog('怎麼拼貼？',`<ol style="padding-left:20px;margin:0">
+    <li>列印時選「<b>實際大小</b>」或「<b>100%</b>」。</li>
+    <li>每張上方紅字是位置：<b>字母是「列」</b>（由上往下 A、B、C…），<b>數字是「欄」</b>（由左往右 1、2、3…），先排好。</li>
+    <li>除了最左邊那一欄，每張剪掉<b>左側白邊</b>；除了最上面那一列，每張剪掉<b>上方白邊</b>。</li>
+    <li>剪好的那張疊到左邊（或上面）那張上，紙緣對齊<b>綠色虛線</b>，畫面對準後黏貼。虛線外側就是塗膠水的重疊區。</li>
+    <li>全部拼好後，修掉整張海報外圍的白邊。</li></ol>`);
+}
+
+update();
+window.__split={S,loadFile,buildPdf,update,ACT};
+})();
+</script>
+</body>
+</html>
