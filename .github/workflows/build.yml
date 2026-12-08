@@ -53,9 +53,19 @@ jobs:
       - run: npm install
       - name: 關閉 Spotlight 索引（避免 DMG 卸載失敗）
         run: sudo mdutil -a -i off || true
-      - run: npx electron-builder --mac --publish never
+      - name: 打包 Mac（分開打包、失敗自動重試）
+        shell: bash
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: |
+          for arch in arm64 x64; do
+            ok=0
+            for i in 1 2 3; do
+              if npx electron-builder --mac dmg --$arch --publish never; then ok=1; break; fi
+              echo "第 $i 次失敗，等 20 秒重試"; hdiutil info | grep -o '/dev/disk[0-9]*' | sort -u | xargs -n1 hdiutil detach -force 2>/dev/null || true; sleep 20
+            done
+            [ $ok = 1 ] || exit 1
+          done
       - name: 讀版本號
         id: v
         shell: bash
