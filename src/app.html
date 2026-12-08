@@ -117,7 +117,9 @@ body.desk .webonly{display:none!important}
 #ctx button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:none;padding:6px 14px 6px 10px;cursor:pointer;text-align:left;color:var(--ink)}
 #ctx button:hover:not(:disabled){background:var(--hover)}
 #ctx button:disabled{color:#aaa;cursor:default}
-#ctx .ic{width:18px;text-align:center}
+#ctx .ic{width:18px;text-align:center;display:inline-flex;justify-content:center}
+.bn{width:32px;height:32px;vertical-align:middle;flex:none}.bn.bns{width:17px;height:17px;min-width:17px}
+#empty .alt .bn.bns{margin-right:2px}
 #ctx .k{margin-left:auto;color:#888;font-size:12px;padding-left:18px}
 #ctx hr{border:0;border-top:1px solid #e5e5e5;margin:4px 0}
 #ctx .hd{padding:4px 14px;color:#888;font-size:11.5px}
@@ -210,7 +212,7 @@ body.desk .webonly{display:none!important}
   <div class="pane" id="p-insert">
     <div class="grp"><div class="gbody">
       <button class="big" data-act="newBlank"><span class="ic">⬜</span>空白<br>海報</button>
-      <button class="big" data-act="newBanner"><span class="ic">🎌</span>布條<br>（長條字）</button>
+      <button class="big" data-act="newBanner"><span class="ic"><svg class="bn" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 6h26" stroke="#8a6d3b" stroke-width="2" stroke-linecap="round"/><path d="M6 6v4M26 6v4" stroke="#8a6d3b" stroke-width="1.6"/><rect x="2" y="10" width="28" height="12" rx="1.5" fill="#c81e3c"/><path d="M2 22l3 4 3-4M24 22l3 4 3-4" fill="#c81e3c"/><rect x="5" y="13" width="5" height="6" rx="1" fill="#fff"/><rect x="13.5" y="13" width="5" height="6" rx="1" fill="#fff"/><rect x="22" y="13" width="5" height="6" rx="1" fill="#fff"/></svg></span>布條<br>（長條字）</button>
     </div><div class="gname">新海報</div></div>
     <div class="grp"><div class="gbody">
       <button class="big" data-act="addText"><span class="ic">🅰</span>文字<br>標題</button>
@@ -361,7 +363,7 @@ body.desk .webonly{display:none!important}
     <button class="big" data-act="open">📂 開啟檔案</button>
     <div>或直接把檔案拖進來</div>
     <div id="emptyFmt" style="font-size:12px">支援：圖片（JPG、PNG…）、PDF<br>Word／Excel 請先「另存新檔 → PDF」</div>
-    <div class="alt"><button data-act="newBlank">⬜ 空白海報</button><button data-act="newBanner">🎌 布條（長條字）</button></div>
+    <div class="alt"><button data-act="newBlank">⬜ 空白海報</button><button data-act="newBanner"><svg class="bn bns" width="17" height="17" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 6h26" stroke="#8a6d3b" stroke-width="2" stroke-linecap="round"/><path d="M6 6v4M26 6v4" stroke="#8a6d3b" stroke-width="1.6"/><rect x="2" y="10" width="28" height="12" rx="1.5" fill="#c81e3c"/><path d="M2 22l3 4 3-4M24 22l3 4 3-4" fill="#c81e3c"/><rect x="5" y="13" width="5" height="6" rx="1" fill="#fff"/><rect x="13.5" y="13" width="5" height="6" rx="1" fill="#fff"/><rect x="22" y="13" width="5" height="6" rx="1" fill="#fff"/></svg> 布條（長條字）</button></div>
   </div>
   <div id="cvWrap" class="hide"><canvas id="cv"></canvas></div>
 </div>
@@ -418,6 +420,7 @@ const FONTS=[
   ['圓體','"Yuanti TC","jf open 粉圓","Microsoft JhengHei",sans-serif'],
   ['Arial Black（英數）','"Arial Black","Arial",sans-serif']
 ];
+const BN_SVG='<svg class="bn bns" width="17" height="17" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 6h26" stroke="#8a6d3b" stroke-width="2" stroke-linecap="round"/><path d="M6 6v4M26 6v4" stroke="#8a6d3b" stroke-width="1.6"/><rect x="2" y="10" width="28" height="12" rx="1.5" fill="#c81e3c"/><path d="M2 22l3 4 3-4M24 22l3 4 3-4" fill="#c81e3c"/><rect x="5" y="13" width="5" height="6" rx="1" fill="#fff"/><rect x="13.5" y="13" width="5" height="6" rx="1" fill="#fff"/><rect x="22" y="13" width="5" height="6" rx="1" fill="#fff"/></svg>';
 const UI_FONT='"Microsoft JhengHei","PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif';
 
 try{ pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([$('#pdfworker').textContent],{type:'text/javascript'})); }catch(e){}
@@ -1061,7 +1064,7 @@ function openCtx(x,y,p,it){
   const add=(ic,t,k,fn,dis)=>rows.push({ic,t,k,fn,dis});
   const sep=()=>rows.push({sep:true});
   if(!S.src){
-    add('📂','開啟檔案…',mod+'O',ACT.open); add('⬜','新增空白海報…','',ACT.newBlank); add('🎌','布條（長條字）…','',ACT.newBanner);
+    add('📂','開啟檔案…',mod+'O',ACT.open); add('⬜','新增空白海報…','',ACT.newBlank); add(BN_SVG,'布條（長條字）…','',ACT.newBanner);
     sep(); add('⌨','快捷鍵一覽','F1',ACT.keys);
   }else if(it){
     rows.push({hd: it.type==='text'?'文字：'+String(it.text).split('\n')[0].slice(0,14):'圖片'+(it.name?'：'+it.name.slice(0,16):'')});
