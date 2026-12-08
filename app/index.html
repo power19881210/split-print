@@ -219,6 +219,7 @@ body.desk .webonly{display:none!important}
     </div></div><div class="gname">拼貼輔助</div></div>
     <div class="grp"><div class="gbody">
       <button class="big" data-act="howto"><span class="ic">📖</span>怎麼<br>拼貼</button>
+      <button class="big" data-act="guide"><span class="ic">📘</span>使用<br>指南</button>
     </div><div class="gname">說明</div></div>
   </div>
 
@@ -264,6 +265,7 @@ body.desk .webonly{display:none!important}
     <button data-act="pdf">💾 匯出 PDF</button>
     <button data-act="print">🖨 列印</button>
     <button data-act="testPage">📏 邊界測試頁</button>
+    <button data-act="guide">📘 使用指南</button>
     <button data-act="about">ℹ 關於</button>
   </nav>
   <div class="bc" id="backBody"></div>
@@ -387,7 +389,8 @@ const ACT={
   zoomIn:()=>setZoom(S.zoom*1.15), zoomOut:()=>setZoom(S.zoom/1.15),
   testPage:()=>{ closeBack(); marginTestPage(); },
   marginHelp:()=>marginHelp(), printerMargin:()=>printerMargin(), howto:()=>howto(),
-  closeBack:()=>closeBack(), about:()=>openBack('about')
+  closeBack:()=>closeBack(), about:()=>openBack('about'),
+  guide:()=>{ window.open('https://power19881210.github.io/split-print/guide.html','_blank'); }
 };
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(b&&!b.disabled){ const f=ACT[b.dataset.act]; if(f) f(); } });
 $$('[data-or]').forEach(b=>b.onclick=()=>{ S.orient=b.dataset.or; $$('[data-or]').forEach(x=>x.classList.toggle('on',x===b)); update(); });

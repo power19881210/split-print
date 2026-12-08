@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>分割列印小幫手｜使用指南</title>
+<link rel="icon" type="image/png" href="logo.png">
+<style>
+:root{--blue:#185abd;--blue2:#124a9c;--soft:#eaf1fc;--ink:#1f2933;--sub:#5b6773;--line:#dde3ea;--warn:#fff4ce;--warnb:#e8c96a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:#f6f8fb;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;line-height:1.8;font-size:16px}
+a{color:var(--blue)}
+header{background:var(--blue);color:#fff}
+header .in{max-width:1180px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header img{width:40px;height:40px;border-radius:9px}
+header h1{margin:0;font-size:21px}
+header .sp{flex:1}
+header a{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.55);border-radius:6px;padding:4px 12px;font-size:14px}
+header a:hover{background:rgba(255,255,255,.15)}
+.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:230px 1fr;gap:28px;padding:24px 20px}
+nav.toc{position:sticky;top:16px;align-self:start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14.5px}
+nav.toc b{display:block;margin-bottom:6px;color:var(--blue2)}
+nav.toc a{display:block;text-decoration:none;color:var(--ink);padding:3px 0}
+nav.toc a:hover{color:var(--blue)}
+main{min-width:0}
+section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px 28px;margin-bottom:20px}
+h2{margin:0 0 12px;font-size:23px;color:var(--blue2);display:flex;align-items:center;gap:10px}
+h2 .no{background:var(--blue);color:#fff;border-radius:8px;min-width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
+h3{font-size:18px;margin:22px 0 6px}
+img.shot{display:block;max-width:100%;border:1px solid var(--line);border-radius:8px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.cap{font-size:13.5px;color:var(--sub);margin-top:-6px;text-align:center}
+.tip,.warn{border-radius:8px;padding:10px 14px;margin:12px 0;font-size:15px}
+.tip{background:var(--soft);border-left:4px solid var(--blue)}
+.warn{background:var(--warn);border-left:4px solid var(--warnb)}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#f1f5fb;white-space:nowrap}
+kbd{background:#f3f3f3;border:1px solid #ccc;border-bottom-width:2px;border-radius:4px;padding:0 6px;font-family:inherit;font-size:14px}
+ol.big>li{margin:6px 0}
+.quick{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:8px 0}
+.quick div{background:var(--soft);border-radius:10px;padding:12px;text-align:center;font-size:14.5px}
+.quick b{display:block;font-size:26px;color:var(--blue)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.grid-demo{display:inline-grid;grid-template-columns:repeat(3,54px);gap:4px;margin:6px 0}
+.grid-demo span{background:#fde7ea;color:#c81e3c;font-weight:bold;text-align:center;padding:10px 0;border-radius:4px}
+footer{text-align:center;color:var(--sub);font-size:14px;padding:10px 20px 34px;line-height:1.9}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr;padding:14px 12px;gap:14px}
+  nav.toc{position:static;columns:2;column-gap:14px}
+  nav.toc b{column-span:all}
+  section{padding:18px 16px}
+  h2{font-size:20px}
+  .quick{grid-template-columns:repeat(2,1fr)}
+  .two{grid-template-columns:1fr}
+  table{font-size:14px}
+  th{white-space:normal}
+}
+@media print{
+  body{background:#fff;font-size:12pt}
+  header .sp,header a,nav.toc{display:none}
+  .layout{display:block;padding:0}
+  section{border:0;padding:0 0 10px;break-inside:auto}
+  h2{break-after:avoid}
+  img.shot{break-inside:avoid;box-shadow:none;max-height:9cm}
+  header{background:#fff;color:#000;border-bottom:2px solid var(--blue)}
+}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <img src="logo.png" alt=""><h1>分割列印小幫手 使用指南</h1><span class="sp"></span>
+  <a href="index.html">下載頁</a><a href="online.html">開啟網頁版</a><a href="javascript:print()">🖨 列印本指南</a>
+</div></header>
+
+<div class="layout">
+<nav class="toc">
+  <b>目錄</b>
+  <a href="#s1">1. 這是什麼</a>
+  <a href="#s2">2. 安裝與開啟</a>
+  <a href="#s3">3. 五步驟快速上手</a>
+  <a href="#s4">4. 認識畫面</a>
+  <a href="#s5">5. 開啟檔案</a>
+  <a href="#s6">6. 決定海報大小</a>
+  <a href="#s7">7. 排位置與縮放</a>
+  <a href="#s8">8. 白邊與重疊</a>
+  <a href="#s9">9. 拼貼輔助選項</a>
+  <a href="#s10">10. 輸出與列印</a>
+  <a href="#s11">11. 剪貼拼成海報</a>
+  <a href="#s12">12. 快捷鍵</a>
+  <a href="#s13">13. 常見問題</a>
+</nav>
+
+<main>
+<section id="s1">
+  <h2><span class="no">1</span>這是什麼</h2>
+  <p>「分割列印小幫手」可以把一張大圖、PDF、Word、Excel 或 PowerPoint，拆成好幾張 A4（或其他紙張）印出來，剪掉白邊、黏在一起，就成為一張大海報。學校的海報、運動會標語、班級佈置、教學掛圖，都不用再送到影印店輸出。</p>
+  <table>
+    <tr><th></th><th>Windows 版（安裝版／免安裝版）</th><th>網頁版</th></tr>
+    <tr><th>可以開的檔案</th><td>圖片、PDF、Word、Excel、PowerPoint</td><td>圖片、PDF（Word／Excel 要先另存成 PDF）</td></tr>
+    <tr><th>抓印表機邊界</th><td>✔ 可直接讀印表機設定</td><td>用「邊界測試頁」量</td></tr>
+    <tr><th>可用的裝置</th><td>Windows 10／11 電腦</td><td>電腦、Mac、手機、平板都可以</td></tr>
+    <tr><th>要安裝嗎</th><td>安裝版要安裝；免安裝版解壓縮即用</td><td>不用，打開網址就能用</td></tr>
+  </table>
+  <div class="tip">🔒 不論哪個版本，檔案都只在你自己的電腦或手機上處理，<b>不會上傳</b>到任何地方。</div>
+</section>
+
+<section id="s2">
+  <h2><span class="no">2</span>安裝與開啟</h2>
+  <h3>Windows 安裝版</h3>
+  <ol class="big">
+    <li>到<a href="index.html">下載頁</a>按「下載 Windows 安裝檔」。</li>
+    <li>雙擊下載的 <b>SplitPrint_v…_Setup.exe</b>，照畫面按「下一步」。<b>不需要系統管理員密碼</b>，學校電腦也能裝。</li>
+    <li>裝好後，桌面會出現「分割列印小幫手」圖示，雙擊開啟。</li>
+  </ol>
+  <div class="warn">⚠ <b>防毒軟體或 Windows 擋下來？</b>這個免費小工具沒有購買數位簽章，所以第一次常被誤判：
+    <br>・PC-cillin 等防毒顯示「可疑檔案已封鎖」→ 按「<b>開啟檔案</b>」或「允許」。
+    <br>・Windows 顯示「Windows 已保護您的電腦」→ 按「<b>其他資訊</b>」→「<b>仍要執行</b>」。</div>
+  <h3>免安裝版</h3>
+  <p>下載 <b>SplitPrint_v…_Portable.zip</b>，按右鍵「全部解壓縮」，打開資料夾雙擊「分割列印小幫手.exe」。可以整個資料夾放進隨身碟帶著走（不要只拿 exe 出來）。</p>
+  <h3>網頁版</h3>
+  <p>直接開 <a href="online.html">網頁版</a>。手機上打開會自動換成手機版面，可以「加入主畫面」當成 App 使用。</p>
+  <img class="shot" src="guide/mobile.jpg" alt="手機版畫面" style="max-width:260px">
+  <p class="cap">手機版畫面</p>
+</section>
+
+<section id="s3">
+  <h2><span class="no">3</span>五步驟快速上手</h2>
+  <div class="quick">
+    <div><b>①</b>開啟檔案</div>
+    <div><b>②</b>選紙張、決定要幾張</div>
+    <div><b>③</b>拖曳排位置</div>
+    <div><b>④</b>匯出 PDF／列印<br><small>選「實際大小」</small></div>
+    <div><b>⑤</b>剪白邊、照 A1 A2 貼起來</div>
+  </div>
+  <p>其他設定都有預設值（A4、白邊 8 mm、重疊 10 mm），第一次用可以不用調。</p>
+</section>
+
+<section id="s4">
+  <h2><span class="no">4</span>認識畫面</h2>
+  <img class="shot" src="guide/home.jpg" alt="主畫面">
+  <p class="cap">主畫面</p>
+  <table>
+    <tr><th>位置</th><th>說明</th></tr>
+    <tr><td>最上方藍色列</td><td>程式名稱與目前開啟的檔名。</td></tr>
+    <tr><td>索引標籤</td><td><b>檔案</b>（開啟、匯出、列印、邊界測試頁、關於）、<b>常用</b>、<b>版面配置</b>、<b>拼貼</b>、<b>檢視</b>。點一下切換下方的功能按鈕。</td></tr>
+    <tr><td>功能區</td><td>依分組排列的按鈕，每組下方有灰色小字說明這組是做什麼的。</td></tr>
+    <tr><td>中間預覽區</td><td>紅框是每一張紙，藍色淡條是重疊區，紅字 A1、A2… 是每張的位置。<b>可以直接用滑鼠拖曳圖片。</b></td></tr>
+    <tr><td>最下方狀態列</td><td>需要幾張紙、成品大小、白邊與重疊、印出解析度；右邊是預覽縮放滑桿。</td></tr>
+  </table>
+  <h3>「常用」索引標籤</h3>
+  <img class="shot" src="guide/rib_home.jpg" alt="常用">
+  <p>開啟檔案、PDF 換頁、旋轉、排位置（置中／靠上下左右）、圖片大小、匯出 PDF 與列印。</p>
+  <h3>「版面配置」索引標籤</h3>
+  <img class="shot" src="guide/rib_layout.jpg" alt="版面配置">
+  <p>紙張大小與方向、四周白邊與重疊邊、抓印表機邊界（Windows 版）、邊界測試頁、海報大小的決定方式。</p>
+  <h3>「拼貼」索引標籤</h3>
+  <img class="shot" src="guide/rib_tile.jpg" alt="拼貼">
+  <p>裁切線、對位記號、位置標示、拼貼說明頁等輔助選項（見第 9 節）。</p>
+  <h3>「檢視」索引標籤</h3>
+  <img class="shot" src="guide/rib_view.jpg" alt="檢視">
+  <p>「拼好的樣子」看整張海報；「逐張檢視」像翻書一樣把每張紙分開排，看每張實際會印出什麼。</p>
+  <img class="shot" src="guide/sheets.jpg" alt="逐張檢視">
+  <p class="cap">逐張檢視</p>
+</section>
+
+<section id="s5">
+  <h2><span class="no">5</span>開啟檔案</h2>
+  <ul>
+    <li>按「<b>開啟檔案</b>」選檔，或<b>直接把檔案拖進視窗</b>。</li>
+    <li><b>圖片</b>：JPG、PNG、GIF、BMP、WebP 都可以。手機拍的直式照片會自動轉正。</li>
+    <li><b>PDF</b>：多頁的 PDF 會出現「PDF 頁面」按鈕，用 ◀ ▶ 選要印哪一頁。PDF 放大不會糊。</li>
+    <li><b>Word、Excel、PowerPoint</b>：Windows 版會自動用電腦上的 Office 轉成 PDF，第一次大約要等 10～30 秒。網頁版請先在 Office 按「檔案 → 另存新檔 → PDF」。</li>
+  </ul>
+  <div class="tip">💡 用 PowerPoint 做海報最方便：把投影片大小設成跟海報同比例，做好後直接開啟分割。</div>
+</section>
+
+<section id="s6">
+  <h2><span class="no">6</span>決定海報大小</h2>
+  <p>在「版面配置 → 海報大小 → 決定方式」選一種：</p>
+  <table>
+    <tr><th>決定方式</th><th>怎麼用</th><th>適合</th></tr>
+    <tr><td>指定橫向幾張</td><td>輸入橫向要幾張紙，直向張數自動算</td><td>最常用，不用算比例</td></tr>
+    <tr><td>指定幾欄 × 幾列</td><td>例如 3 × 2，圖片會自動縮放塞進去</td><td>佈告欄位置固定時</td></tr>
+    <tr><td>指定成品寬度</td><td>輸入海報寬幾公分，張數自動算</td><td>需要精確尺寸時</td></tr>
+  </table>
+  <ul>
+    <li><b>紙張大小</b>：A4、A3、B4、B5、A5、Letter。</li>
+    <li><b>方向</b>：「自動」會選用紙比較少的方向；也可以固定直向或橫向。</li>
+    <li>狀態列會顯示「成品大小」和「需要幾張」。如果出現橘色「<b>解析度約 xx dpi（會有點模糊）</b>」，表示圖片放太大，可以換解析度高一點的圖，或改用 PDF。</li>
+  </ul>
+</section>
+
+<section id="s7">
+  <h2><span class="no">7</span>排位置與縮放</h2>
+  <ul>
+    <li><b>拖曳</b>：在預覽區按住圖片拖動，就能移動位置；拖到靠近中間會自動吸附置中。</li>
+    <li><b>按鈕</b>：「常用 → 排位置」有置中、靠上、靠下、靠左、靠右。</li>
+    <li><b>放大縮小圖片</b>：「常用 → 圖片大小」的放大／縮小，或直接輸入比例 %；手機上可以兩指縮放。</li>
+    <li><b>重設大小位置</b>：回到自動排好的樣子。</li>
+    <li><b>旋轉</b>：向左／向右旋轉 90 度。</li>
+    <li><b>預覽縮放</b>（只改變看的大小，不影響列印）：右下角滑桿，或按住 <kbd>Ctrl</kbd> 轉滑鼠滾輪。</li>
+  </ul>
+  <div class="warn">⚠ 圖片拖到紙張外面或放太大時，狀態列會出現「<b>圖片超出紙張</b>」，超出的部分不會印出來。請到「版面配置」增加張數。</div>
+</section>
+
+<section id="s8">
+  <h2><span class="no">8</span>白邊與重疊</h2>
+  <div class="two">
+    <div>
+      <h3>四周白邊</h3>
+      <p>大部分印表機在紙張邊緣有一圈<b>印不到</b>的地方。白邊要設得比這圈大，畫面才不會被吃掉。</p>
+      <ul>
+        <li>雷射印表機：大約 4～6 mm</li>
+        <li>噴墨印表機：大約 3～5 mm（下緣常常更寬）</li>
+        <li>不確定：設 <b>8～10 mm</b> 最保險（預設 8 mm）</li>
+      </ul>
+      <h3>重疊邊</h3>
+      <p>相鄰兩張會重複印出一條相同的畫面，用來<b>對齊</b>和<b>塗膠水</b>。建議 8～15 mm，越寬越好對齊、黏得越牢。</p>
+    </div>
+    <img class="shot" src="guide/margin_help.jpg" alt="要留多少邊說明">
+  </div>
+  <h3>怎麼知道我的印表機要留多少？</h3>
+  <p><b>方法一：抓印表機邊界（Windows 版）</b><br>「版面配置 → 邊界 → 抓印表機邊界」，選要用的印表機，程式會顯示上下左右印不到多少 mm，並建議一個數值，按「套用」即可。（選到「Microsoft Print to PDF」這類虛擬印表機時邊界是 0，請選真正的印表機。）</p>
+  <p><b>方法二：邊界測試頁（每個版本都有）</b></p>
+  <ol>
+    <li>「版面配置 → 邊界測試頁」，用「實際大小／100%」印出來。</li>
+    <li>紙的四邊有一圈一圈的線，旁邊數字是「離紙邊幾 mm」。</li>
+    <li>每一邊找<b>最外面、線完整印出來</b>的那一圈，記下數字。</li>
+    <li>四個數字中最大的，<b>再加 1～2 mm</b>，就是要設定的白邊。</li>
+  </ol>
+  <div class="tip">💡 同一台印表機量一次就好。可以把結果寫在印表機旁邊，告訴其他老師。</div>
+</section>
+
+<section id="s9">
+  <h2><span class="no">9</span>拼貼輔助選項</h2>
+  <p>在「拼貼」索引標籤，可以決定每張紙上要印哪些記號（建議全部保持勾選）：</p>
+  <div class="two">
+    <table>
+      <tr><th>選項</th><th>印出來的樣子</th></tr>
+      <tr><td>裁切線</td><td>四個角的短黑線＋淡灰框，沿著剪掉白邊</td></tr>
+      <tr><td>對位記號與重疊虛線</td><td>綠色虛線標出重疊區；白邊上的綠色三角形指著虛線，旁邊寫下一張的位置</td></tr>
+      <tr><td>位置標示＋小地圖</td><td>每張上方紅字 A1、B2…，旁邊小方格地圖標出這張在整張海報的位置</td></tr>
+      <tr><td>拼貼說明頁</td><td>第一頁印出整張海報的配置圖和拼貼步驟</td></tr>
+      <tr><td>略過空白頁</td><td>完全沒有圖案的紙就不印，省紙</td></tr>
+      <tr><td>相容模式</td><td>PDF 輸出內容怪怪的時候再勾，會改用圖片方式輸出</td></tr>
+    </table>
+    <div>
+      <img class="shot" src="guide/pdf_detail.jpg" alt="印出的記號放大">
+      <p class="cap">印出來的記號：右上角裁切線、綠色三角形與重疊虛線</p>
+    </div>
+  </div>
+</section>
+
+<section id="s10">
+  <h2><span class="no">10</span>輸出與列印</h2>
+  <ul>
+    <li><b>匯出 PDF</b>：存成一個 PDF 檔，可以帶到別台電腦印，或傳給其他老師。</li>
+    <li><b>列印</b>：產生 PDF 後直接用電腦的 PDF 程式打開，再從那裡列印。</li>
+  </ul>
+  <div class="warn">⚠ <b>最重要的一步：</b>列印設定要選「<b>實際大小</b>」或「<b>100%</b>」，<b>不要</b>選「縮放至適合頁面」「符合頁面」。否則每張都會被縮小一點，拼起來對不齊。</div>
+  <div class="two">
+    <div><img class="shot" src="guide/pdf_guide.jpg" alt="拼貼說明頁"><p class="cap">第一頁：拼貼說明</p></div>
+    <div><img class="shot" src="guide/pdf_sheet.jpg" alt="分割頁"><p class="cap">分割頁：上方有位置標示 A1 與小地圖</p></div>
+  </div>
+</section>
+
+<section id="s11">
+  <h2><span class="no">11</span>剪貼拼成海報</h2>
+  <p>每張紙上方的紅字是位置：<b>字母是「列」</b>（由上往下 A、B、C…），<b>數字是「欄」</b>（由左往右 1、2、3…）。</p>
+  <div class="grid-demo"><span>A1</span><span>A2</span><span>A3</span><span>B1</span><span>B2</span><span>B3</span></div>
+  <ol class="big">
+    <li><b>排好</b>：照 A1、A2、A3…把紙排在桌上。</li>
+    <li><b>剪白邊</b>：除了最左邊那一欄，每張沿裁切線剪掉<b>左側</b>白邊；除了最上面那一列，每張剪掉<b>上方</b>白邊。</li>
+    <li><b>對齊</b>：把剪好的那張疊到左邊（或上面）那張上，紙緣對齊<b>綠色虛線</b>，看畫面有沒有接上。</li>
+    <li><b>黏貼</b>：虛線外側那一條就是重疊區，塗口紅膠或貼雙面膠。建議先把同一列黏成長條，再把各列上下黏起來。</li>
+    <li><b>修邊</b>：最後把整張海報外圍的白邊修掉。</li>
+  </ol>
+  <div class="tip">💡 大海報可以在背面沿接縫再貼一條透明膠帶，比較不會裂開。要護貝的話，先拼好再送護貝。</div>
+</section>
+
+<section id="s12">
+  <h2><span class="no">12</span>快捷鍵</h2>
+  <table>
+    <tr><th>按鍵</th><th>功能</th></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>O</kbd></td><td>開啟檔案</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>匯出 PDF</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>P</kbd></td><td>列印</td></tr>
+    <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></td><td>微調圖片位置 1 mm（加按 <kbd>Shift</kbd> 一次 10 mm）</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + 滑鼠滾輪</td><td>預覽放大縮小</td></tr>
+  </table>
+</section>
+
+<section id="s13">
+  <h2><span class="no">13</span>常見問題</h2>
+  <h3>拼起來大小不對、對不齊？</h3>
+  <p>列印時一定要選「實際大小」或「100%」。另外確認每一張都是用同一台印表機、同樣設定印的。</p>
+  <h3>邊緣有一條沒印出來？</h3>
+  <p>白邊設得比印表機印不到的範圍小。把白邊調大，或用「抓印表機邊界」「邊界測試頁」量看看（第 8 節）。</p>
+  <h3>印出來很模糊？</h3>
+  <p>原圖解析度不夠。看狀態列的 dpi，最好有 150 以上；換一張大一點的圖，或改用 PDF（例如從 PowerPoint、Word 另存成 PDF），PDF 放大不會糊。</p>
+  <h3>Word／Excel 打不開？</h3>
+  <p>網頁版不能直接開，請先另存成 PDF。Windows 版需要電腦有安裝 Microsoft Office（或 LibreOffice）。</p>
+  <h3>防毒軟體擋下來？</h3>
+  <p>是誤判，見第 2 節。也可以改用網頁版，完全不用下載程式。</p>
+  <h3>怎麼解除安裝？</h3>
+  <p>Windows「設定 → 應用程式」找到「分割列印小幫手」按解除安裝，或從開始功能表的「解除安裝 分割列印小幫手」。</p>
+  <h3>有問題或建議要找誰？</h3>
+  <p>來信 yuhungcareu@gmail.com。</p>
+</section>
+</main>
+</div>
+
+<footer>
+  分割列印小幫手｜設計：屏東縣復興國小 專輔老師 張育宏與Claude共同協作｜yuhungcareu@gmail.com<br>
+  <b>免費使用，請勿拿來營利。</b>
+</footer>
+</body>
+</html>
