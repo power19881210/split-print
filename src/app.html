@@ -204,6 +204,7 @@ body.desk .webonly{display:none!important}
     </div><div class="gname">大小</div></div>
     <div class="grp"><div class="gbody">
       <button class="big need" data-act="pdf"><span class="ic">💾</span>匯出<br>PDF</button>
+      <button class="big need" data-act="saveAs"><span class="ic">📝</span>另存<br>PDF…</button>
       <button class="big need" data-act="print"><span class="ic">🖨</span>列印</button>
     </div><div class="gname">輸出</div></div>
   </div>
@@ -382,6 +383,7 @@ body.desk .webonly{display:none!important}
     <button class="backbtn" data-act="closeBack">⮌</button>
     <button data-act="open">📂 開啟</button>
     <button data-act="pdf">💾 匯出 PDF</button>
+    <button data-act="saveAs">📝 另存 PDF…</button>
     <button data-act="print">🖨 列印</button>
     <button data-act="testPage">📏 邊界測試頁</button>
     <button data-act="resetSettings">⚙ 還原預設設定</button>
@@ -514,7 +516,7 @@ const ACT={
   center:()=>align('c'), alT:()=>align('t'), alB:()=>align('b'), alL:()=>align('l'), alR:()=>align('r'),
   zin:()=>scaleSel(1.1), zout:()=>scaleSel(1/1.1),
   fit:()=>{ snap(); const it=selItem(); if(it){ fitItem(it); } else resetAdj(); update(); },
-  pdf:()=>{ closeBack(); exportPdf(); }, print:()=>{ closeBack(); printPdf(); },
+  pdf:()=>{ closeBack(); exportPdf(); }, saveAs:()=>{ closeBack(); saveAsPdf(); }, print:()=>{ closeBack(); printPdf(); },
   zoomFit:()=>setZoom(1), zoom100:()=>setZoom(S.zoom100||1), zoomIn:()=>setZoom(S.zoom*1.15), zoomOut:()=>setZoom(S.zoom/1.15),
   testPage:()=>{ closeBack(); marginTestPage(); }, marginHelp:()=>marginHelp(), printerMargin:()=>printerMargin(),
   howto:()=>howto(), closeBack:()=>closeBack(), about:()=>openBack('about'),
@@ -1085,7 +1087,7 @@ function openCtx(x,y,p,it){
     if(S.only) add('↺','全部都印','',ACT.pickAll);
     sep();
     add('🔍',S.view==='poster'?'切換到逐張檢視':'切換到拼好的樣子','V',toggleView);
-    add('💾','匯出 PDF',mod+'S',ACT.pdf); add('🖨','列印',mod+'P',ACT.print);
+    add('💾','匯出 PDF',mod+'S',ACT.pdf); add('📝','另存 PDF…',mod+'Shift+S',ACT.saveAs); add('🖨','列印',mod+'P',ACT.print);
   }
   if(S.src){ sep(); add('↶','復原',mod+'Z',undo,!S.undo.length); add('↷','取消復原',mod+'Y',redo,!S.redo.length); }
   m.innerHTML=rows.map((r,i)=>r.sep?'<hr>':r.hd?`<div class="hd">${esc(r.hd)}</div>`:`<button data-i="${i}" ${r.dis?'disabled':''}><span class="ic">${r.ic}</span>${esc(r.t)}<span class="k">${esc(r.k||'')}</span></button>`).join('');
@@ -1116,6 +1118,7 @@ function onKey(e){
   if(!S.src){ if(e.key==='?') go(keysDlg); return; }
   if(c&&!e.shiftKey&&k==='z') return go(undo);
   if(c&&(k==='y'||(e.shiftKey&&k==='z'))) return go(redo);
+  if(c&&e.shiftKey&&k==='s') return go(saveAsPdf);
   if(c&&k==='s') return go(exportPdf);
   if(c&&k==='p') return go(printPdf);
   if(c&&k==='d') return go(dupItem);
@@ -1150,7 +1153,7 @@ function onKey(e){
 function keysDlg(){
   const m=isMac()?'⌘':'Ctrl', K=a=>a.split(' ').map(x=>`<kbd>${x.replace('Mod',m)}</kbd>`).join(' + ');
   const rows=[
-    ['檔案與輸出'],[K('Mod O'),'開啟檔案'],[K('Mod S'),'匯出 PDF'],[K('Mod P'),'列印'],
+    ['檔案與輸出'],[K('Mod O'),'開啟檔案'],[K('Mod S'),'匯出 PDF'],[K('Mod Shift S'),'另存 PDF（自己選檔名／位置）'],[K('Mod P'),'列印'],
     ['編輯'],[K('Mod Z'),'復原'],[K('Mod Y')+' 或 '+K('Mod Shift Z'),'取消復原'],
     [K('T'),'加入文字標題'],[K('I'),'加入圖片'],[K('Mod D'),'複製選取的物件'],[K('Delete'),'刪除選取的物件'],
     [K('Enter')+' 或 '+K('F2')+'（或連按兩下）','編輯文字'],[K('Mod B'),'文字粗體（選取文字時）'],
@@ -1486,6 +1489,26 @@ async function deliver(bytes,name,print){
 async function exportPdf(){ if(!S.src) return; if(!usedTiles().length){ msg('沒有要印的紙（檢查「只印」設定）。','err'); return; }
   try{ update(); busy(true,'正在產生 PDF…'); const b=await buildPdf(); busy(false); await deliver(b,outName(),false); }
   catch(e){ busy(false); console.error(e); msg('產生 PDF 失敗：'+esc(e.message||e)+'　可以到「拼貼」勾選「相容模式」再試一次。','err'); } }
+// 另存 PDF：自己選檔名（電腦版 Chrome／Edge 還可以選存放位置）
+async function saveAsPdf(){
+  if(!S.src) return; if(!usedTiles().length){ msg('沒有要印的紙（檢查「只印」設定）。','err'); return; }
+  let bytes;
+  try{ update(); busy(true,'正在產生 PDF…'); bytes=await buildPdf(); busy(false); }
+  catch(e){ busy(false); console.error(e); msg('產生 PDF 失敗：'+esc(e.message||e),'err'); return; }
+  const name=outName();
+  if(desk){ await deliver(bytes,name,false); return; }
+  if(window.showSaveFilePicker && !(await dlP)){
+    try{
+      const h=await window.showSaveFilePicker({suggestedName:name,types:[{description:'PDF 檔',accept:{'application/pdf':['.pdf']}}]});
+      const w=await h.createWritable(); await w.write(new Blob([bytes],{type:'application/pdf'})); await w.close();
+      msg(`已另存為「${esc(h.name)}」。列印時記得選「實際大小／100%」。`,'ok'); return;
+    }catch(e){ if(e&&e.name==='AbortError'){ msg('已取消另存。'); return; } /* 不支援就改用下面的方式 */ }
+  }
+  dialog('另存 PDF',`<div class="frm"><label>檔名</label><input type="text" id="saName" value="${esc(name.replace(/\.pdf$/i,''))}"></div>
+    <p class="note" style="max-width:none">檔案會存到瀏覽器的「下載」資料夾。想每次都自己選位置，可以在瀏覽器設定開啟「下載前詢問儲存位置」。</p>`,
+    [{t:'取消'},{t:'儲存',pri:true,fn:()=>{ let n=($('#saName').value||'').trim().replace(/[\\/:*?"<>|]/g,'_'); if(!n) return false;
+      if(!/\.pdf$/i.test(n)) n+='.pdf'; deliver(bytes,n,false); }}]);
+}
 async function printPdf(){ if(!S.src) return; if(!usedTiles().length){ msg('沒有要印的紙（檢查「只印」設定）。','err'); return; }
   try{ update(); busy(true,'正在產生 PDF…'); const b=await buildPdf(); busy(false); await deliver(b,outName(),true); }
   catch(e){ busy(false); console.error(e); msg('產生 PDF 失敗：'+esc(e.message||e),'err'); } }
@@ -1498,7 +1521,7 @@ function howto(){
     <li>全部拼好後，修掉整張海報外圍的白邊。</li></ol>`);
 }
 
-(function(){ const m=isMac()?'⌘':'Ctrl+'; const tips={open:m+'O',pdf:m+'S',print:m+'P',undo:m+'Z',redo:m+'Y',addText:'T',addImage:'I',delItem:'Delete',dupItem:m+'D',
+(function(){ const m=isMac()?'⌘':'Ctrl+'; const tips={open:m+'O',pdf:m+'S',saveAs:m+'Shift+S',print:m+'P',undo:m+'Z',redo:m+'Y',addText:'T',addImage:'I',delItem:'Delete',dupItem:m+'D',
   upItem:m+']',downItem:m+'[',center:m+'E',zin:'+',zout:'−',fit:'Home',rotR:'R',rotL:'Shift+R',editText:'Enter',keys:'F1',zoomFit:m+'0'};
   $$('[data-act]').forEach(b=>{ const t=tips[b.dataset.act]; if(t) b.title=(b.textContent.trim().replace(/\s+/g,''))+'（'+t+'）'; }); })();
 loadSettings();

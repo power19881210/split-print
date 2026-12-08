@@ -51,6 +51,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm install
+      - name: 關閉 Spotlight 索引（避免 DMG 卸載失敗）
+        run: sudo mdutil -a -i off || true
       - run: npx electron-builder --mac --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false

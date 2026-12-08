@@ -70,13 +70,14 @@
       ],
       "icon": "build/icon.png",
       "category": "public.app-category.productivity",
-      "identity": "-",
+      "identity": null,
       "hardenedRuntime": false,
       "gatekeeperAssess": false,
       "artifactName": "SplitPrint_v${version}_Mac_${arch}.${ext}"
     },
     "dmg": {
-      "title": "分割列印小幫手 ${version}"
-    }
+      "title": "SplitPrint ${version}"
+    },
+    "afterPack": "build/adhoc-sign.js"
   }
 }
