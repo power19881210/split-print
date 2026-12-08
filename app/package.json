@@ -25,8 +25,8 @@
       "uninstallDisplayName": "分割列印小幫手",
       "installerLanguages": ["zh_TW"],
       "language": "1028",
-      "artifactName": "分割列印小幫手_v${version}_安裝檔.${ext}"
+      "artifactName": "SplitPrint_v${version}_Setup.${ext}"
     },
-    "artifactName": "分割列印小幫手_v${version}_免安裝版.${ext}"
+    "artifactName": "SplitPrint_v${version}_Portable.${ext}"
   }
 }
