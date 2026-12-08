@@ -84,12 +84,16 @@ footer{text-align:center;color:var(--sub);font-size:14px;padding:10px 20px 34px;
   <a href="#s5">5. 開啟檔案</a>
   <a href="#s6">6. 決定海報大小</a>
   <a href="#s7">7. 排位置與縮放</a>
-  <a href="#s8">8. 白邊與重疊</a>
-  <a href="#s9">9. 拼貼輔助選項</a>
-  <a href="#s10">10. 輸出與列印</a>
-  <a href="#s11">11. 剪貼拼成海報</a>
-  <a href="#s12">12. 快捷鍵</a>
-  <a href="#s13">13. 常見問題</a>
+  <a href="#sIns">8. 加入文字和圖片（拼貼海報）</a>
+  <a href="#sNew">9. 空白海報與布條</a>
+  <a href="#sDesign">10. 圖片效果與外框</a>
+  <a href="#s8">11. 白邊與重疊</a>
+  <a href="#s9">12. 拼貼輔助選項</a>
+  <a href="#s10">13. 輸出與列印</a>
+  <a href="#sPuzzle">14. 拼圖遊戲模式</a>
+  <a href="#s11">15. 剪貼拼成海報</a>
+  <a href="#s12">16. 右鍵選單、復原與快捷鍵</a>
+  <a href="#s13">17. 常見問題</a>
 </nav>
 
 <main>
@@ -100,7 +104,7 @@ footer{text-align:center;color:var(--sub);font-size:14px;padding:10px 20px 34px;
     <tr><th></th><th>Windows 版（安裝版／免安裝版）</th><th>網頁版</th></tr>
     <tr><th>可以開的檔案</th><td>圖片、PDF、Word、Excel、PowerPoint</td><td>圖片、PDF（Word／Excel 要先另存成 PDF）</td></tr>
     <tr><th>抓印表機邊界</th><td>✔ 可直接讀印表機設定</td><td>用「邊界測試頁」量</td></tr>
-    <tr><th>可用的裝置</th><td>Windows 10／11 電腦</td><td>電腦、Mac、手機、平板都可以</td></tr>
+    <tr><th>可用的裝置</th><td>Windows 10／11 電腦（另有 Mac 版）</td><td>電腦、Mac、手機、平板都可以</td></tr>
     <tr><th>要安裝嗎</th><td>安裝版要安裝；免安裝版解壓縮即用</td><td>不用，打開網址就能用</td></tr>
   </table>
   <div class="tip">🔒 不論哪個版本，檔案都只在你自己的電腦或手機上處理，<b>不會上傳</b>到任何地方。</div>
@@ -119,6 +123,8 @@ footer{text-align:center;color:var(--sub);font-size:14px;padding:10px 20px 34px;
     <br>・Windows 顯示「Windows 已保護您的電腦」→ 按「<b>其他資訊</b>」→「<b>仍要執行</b>」。</div>
   <h3>免安裝版</h3>
   <p>下載 <b>SplitPrint_v…_Portable.zip</b>，按右鍵「全部解壓縮」，打開資料夾雙擊「分割列印小幫手.exe」。可以整個資料夾放進隨身碟帶著走（不要只拿 exe 出來）。</p>
+  <h3>Mac 版</h3>
+  <p>下載 <b>SplitPrint_v…_Mac_arm64.dmg</b>（M1 以後的 Apple 晶片）或 <b>_Mac_x64.dmg</b>（Intel 晶片），打開後把圖示拖進「應用程式」資料夾。因為沒有購買 Apple 開發者簽章，第一次開啟會被擋：請到「系統設定 → 隱私權與安全性」，在下方按「<b>強制打開</b>」（較舊的系統：在圖示上按右鍵 →「打開」）。Mac 版要直接開 Word／Excel 需安裝免費的 LibreOffice；「抓印表機邊界」只有 Windows 版有。</p>
   <h3>網頁版</h3>
   <p>直接開 <a href="online.html">網頁版</a>。手機上打開會自動換成手機版面，可以「加入主畫面」當成 App 使用。</p>
   <img class="shot" src="guide/mobile.jpg" alt="手機版畫面" style="max-width:260px">
@@ -144,20 +150,23 @@ footer{text-align:center;color:var(--sub);font-size:14px;padding:10px 20px 34px;
   <table>
     <tr><th>位置</th><th>說明</th></tr>
     <tr><td>最上方藍色列</td><td>程式名稱與目前開啟的檔名。</td></tr>
-    <tr><td>索引標籤</td><td><b>檔案</b>（開啟、匯出、列印、邊界測試頁、關於）、<b>常用</b>、<b>版面配置</b>、<b>拼貼</b>、<b>檢視</b>。點一下切換下方的功能按鈕。</td></tr>
+    <tr><td>索引標籤</td><td><b>檔案</b>（開啟、匯出、列印、邊界測試頁、還原預設設定、快捷鍵、關於）、<b>常用</b>、<b>插入</b>、<b>設計</b>、<b>版面配置</b>、<b>拼貼</b>、<b>檢視</b>；選取文字時會多出紫色的<b>文字格式</b>。點一下切換下方的功能按鈕。</td></tr>
     <tr><td>功能區</td><td>依分組排列的按鈕，每組下方有灰色小字說明這組是做什麼的。</td></tr>
     <tr><td>中間預覽區</td><td>紅框是每一張紙，藍色淡條是重疊區，紅字 A1、A2… 是每張的位置。<b>可以直接用滑鼠拖曳圖片。</b></td></tr>
     <tr><td>最下方狀態列</td><td>需要幾張紙、成品大小、白邊與重疊、印出解析度；右邊是預覽縮放滑桿。</td></tr>
   </table>
   <h3>「常用」索引標籤</h3>
   <img class="shot" src="guide/rib_home.jpg" alt="常用">
-  <p>開啟檔案、PDF 換頁、旋轉、排位置（置中／靠上下左右）、圖片大小、匯出 PDF 與列印。</p>
+  <p>開啟檔案、復原／取消復原、PDF 換頁、旋轉、排位置（置中／靠上下左右）、大小、匯出 PDF 與列印。排位置和大小會作用在「選取的物件」：點文字或圖片就是調它，點海報其他地方就是調主圖。</p>
   <h3>「版面配置」索引標籤</h3>
   <img class="shot" src="guide/rib_layout.jpg" alt="版面配置">
-  <p>紙張大小與方向、四周白邊與重疊邊、抓印表機邊界（Windows 版）、邊界測試頁、海報大小的決定方式。</p>
+  <p>紙張大小與方向、四周白邊與重疊邊、抓印表機邊界（Windows 版）、邊界測試頁、海報大小的決定方式、常用尺寸、省紙建議。</p>
   <h3>「拼貼」索引標籤</h3>
   <img class="shot" src="guide/rib_tile.jpg" alt="拼貼">
-  <p>裁切線、對位記號、位置標示、拼貼說明頁等輔助選項（見第 9 節）。</p>
+  <p>裁切線、對位記號、位置標示、拼貼說明頁等輔助選項，還有「只印其中幾張」和「拼圖遊戲模式」（見第 12 節）。</p>
+  <h3>「設計」索引標籤</h3>
+  <img class="shot" src="guide/rib_design.jpg" alt="設計">
+  <p>圖片效果（黑白、線稿著色、淡色描圖）、四周留白、背景色、外框。</p>
   <h3>「檢視」索引標籤</h3>
   <img class="shot" src="guide/rib_view.jpg" alt="檢視">
   <p>「拼好的樣子」看整張海報；「逐張檢視」像翻書一樣把每張紙分開排，看每張實際會印出什麼。</p>
@@ -170,7 +179,7 @@ footer{text-align:center;color:var(--sub);font-size:14px;padding:10px 20px 34px;
   <ul>
     <li>按「<b>開啟檔案</b>」選檔，或<b>直接把檔案拖進視窗</b>。</li>
     <li><b>圖片</b>：JPG、PNG、GIF、BMP、WebP 都可以。手機拍的直式照片會自動轉正。</li>
-    <li><b>PDF</b>：多頁的 PDF 會出現「PDF 頁面」按鈕，用 ◀ ▶ 選要印哪一頁。PDF 放大不會糊。</li>
+    <li><b>PDF</b>：多頁的 PDF 會出現「PDF 頁面」按鈕，用 ◀ ▶ 選要印哪一頁。勾選「<b>匯出時全部頁面都分割</b>」，就能一次把每一頁都分割好（每頁用相同設定，標示會加上 P1-、P2-…）。PDF 放大不會糊。</li>
     <li><b>Word、Excel、PowerPoint</b>：Windows 版會自動用電腦上的 Office 轉成 PDF，第一次大約要等 10～30 秒。網頁版請先在 Office 按「檔案 → 另存新檔 → PDF」。</li>
   </ul>
   <div class="tip">💡 用 PowerPoint 做海報最方便：把投影片大小設成跟海報同比例，做好後直接開啟分割。</div>
@@ -186,8 +195,11 @@ footer{text-align:center;color:var(--sub);font-size:14px;padding:10px 20px 34px;
     <tr><td>指定成品寬度</td><td>輸入海報寬幾公分，張數自動算</td><td>需要精確尺寸時</td></tr>
   </table>
   <ul>
+    <li><b>常用尺寸</b>：「常用尺寸」下拉選單可以一鍵選 A3、A2、A1、A0、四開、對開、全開，或寬 1／1.5／2 公尺，圖片會依比例放進這個尺寸。</li>
+    <li><b>省紙建議</b>：按「省紙建議」，會列出尺寸差不多、但用紙比較少的排法（例如改成橫向、少一欄），點一下就套用。</li>
     <li><b>紙張大小</b>：A4、A3、B4、B5、A5、Letter。</li>
     <li><b>方向</b>：「自動」會選用紙比較少的方向；也可以固定直向或橫向。</li>
+    <li>你設定的紙張、白邊、重疊、拼貼選項會<b>自動記住</b>，下次打開直接套用；要回到原本的設定，到「檔案 → 還原預設設定」。</li>
     <li>狀態列會顯示「成品大小」和「需要幾張」。如果出現橘色「<b>解析度約 xx dpi（會有點模糊）</b>」，表示圖片放太大，可以換解析度高一點的圖，或改用 PDF。</li>
   </ul>
 </section>
@@ -202,11 +214,51 @@ footer{text-align:center;color:var(--sub);font-size:14px;padding:10px 20px 34px;
     <li><b>旋轉</b>：向左／向右旋轉 90 度。</li>
     <li><b>預覽縮放</b>（只改變看的大小，不影響列印）：右下角滑桿，或按住 <kbd>Ctrl</kbd> 轉滑鼠滾輪。</li>
   </ul>
+  <img class="shot" src="guide/saver.jpg" alt="省紙建議">
+  <p class="cap">省紙建議</p>
   <div class="warn">⚠ 圖片拖到紙張外面或放太大時，狀態列會出現「<b>圖片超出紙張</b>」，超出的部分不會印出來。請到「版面配置」增加張數。</div>
 </section>
 
+<section id="sIns">
+  <h2><span class="no">8</span>加入文字和圖片（拼貼海報）</h2>
+  <p>「插入」索引標籤可以在海報上加字、加圖，不用先到別的軟體做好。</p>
+  <img class="shot" src="guide/rib_insert.jpg" alt="插入">
+  <ul>
+    <li><b>文字標題</b>：按一下會出現文字框，打好字按確定。可以按 Enter 換行。</li>
+    <li><b>加入圖片</b>：可以一次選好幾張，排成一大張拼貼海報（例如全班照片）。已經開啟海報時，直接把圖片<b>拖進視窗</b>也會加進來。</li>
+    <li><b>移動</b>：直接拖曳；<b>縮放</b>：拖曳選取框右下角的小方塊，或用「常用 → 放大／縮小」。</li>
+    <li><b>選取的物件</b>：刪除、上移一層／下移一層（決定誰蓋在誰上面）、複製一份。</li>
+  </ul>
+  <img class="shot" src="guide/insert.jpg" alt="加入文字和圖片">
+  <h3>文字格式</h3>
+  <p>選取文字後，上方會多出紫色的「<b>文字格式</b>」索引標籤：字型（微軟正黑體、標楷體、細明體…）、字高（公分）、粗體、文字顏色、外框描邊、對齊方式。連按兩下文字可以直接修改內容。</p>
+  <img class="shot" src="guide/rib_text.jpg" alt="文字格式">
+</section>
+
+<section id="sNew">
+  <h2><span class="no">9</span>空白海報與布條</h2>
+  <h3>空白海報</h3>
+  <p>「插入 → 空白海報」，選尺寸（A2、A1、對開…或自訂寬高）和背景色，再用「文字標題」「加入圖片」把內容排上去。適合自己設計公告、標語。</p>
+  <h3>布條（長條字）</h3>
+  <p>「插入 → 布條」，輸入文字（例如「歡迎蒞臨復興國小」），設定布條高度、字型、顏色、背景色，就會自動排成一長條。高度 26 公分以內，A4 直向一排就印得下，大約一張一個字。運動會、畢業典禮、校慶都很好用。</p>
+  <img class="shot" src="guide/banner.jpg" alt="布條">
+</section>
+
+<section id="sDesign">
+  <h2><span class="no">10</span>圖片效果與外框</h2>
+  <p>在「設計」索引標籤：</p>
+  <ul>
+    <li><b>黑白灰階</b>：用黑白印表機印時，先看看效果。</li>
+    <li><b>線稿（著色用）</b>：把圖片變成黑色線條，印出來讓學生<b>分組著色</b>，再拼成一大張，很適合班級活動。線條粗細可以選細／中／粗。</li>
+    <li><b>淡色（描圖用）</b>：把圖片變得很淡，讓學生用筆描線條，也比較省墨水。</li>
+    <li><b>四周留白、背景色、外框</b>：在海報四周加一圈留白和外框，貼在牆上比較好看。</li>
+  </ul>
+  <img class="shot" src="guide/lineart.jpg" alt="線稿著色">
+  <p class="cap">線稿效果：印出來分給各組著色</p>
+</section>
+
 <section id="s8">
-  <h2><span class="no">8</span>白邊與重疊</h2>
+  <h2><span class="no">11</span>白邊與重疊</h2>
   <div class="two">
     <div>
       <h3>四周白邊</h3>
@@ -234,7 +286,7 @@ footer{text-align:center;color:var(--sub);font-size:14px;padding:10px 20px 34px;
 </section>
 
 <section id="s9">
-  <h2><span class="no">9</span>拼貼輔助選項</h2>
+  <h2><span class="no">12</span>拼貼輔助選項</h2>
   <p>在「拼貼」索引標籤，可以決定每張紙上要印哪些記號（建議全部保持勾選）：</p>
   <div class="two">
     <table>
@@ -254,20 +306,39 @@ footer{text-align:center;color:var(--sub);font-size:14px;padding:10px 20px 34px;
 </section>
 
 <section id="s10">
-  <h2><span class="no">10</span>輸出與列印</h2>
+  <h2><span class="no">13</span>輸出與列印</h2>
   <ul>
     <li><b>匯出 PDF</b>：存成一個 PDF 檔，可以帶到別台電腦印，或傳給其他老師。</li>
     <li><b>列印</b>：產生 PDF 後直接用電腦的 PDF 程式打開，再從那裡列印。</li>
   </ul>
   <div class="warn">⚠ <b>最重要的一步：</b>列印設定要選「<b>實際大小</b>」或「<b>100%</b>」，<b>不要</b>選「縮放至適合頁面」「符合頁面」。否則每張都會被縮小一點，拼起來對不齊。</div>
+  <h3>只印其中幾張</h3>
+  <p>某一張印壞了，不用全部重印：到「拼貼 → 列印範圍」，在「只印」輸入位置（例如 <b>A2, B3</b>，也可以寫 A1-A3），或按「<b>在預覽上點選</b>」直接點紙張。也可以在預覽上按右鍵選「只印這一張」。不印的紙會顯示成灰色。</p>
+  <img class="shot" src="guide/only.jpg" alt="只印部分">
   <div class="two">
     <div><img class="shot" src="guide/pdf_guide.jpg" alt="拼貼說明頁"><p class="cap">第一頁：拼貼說明</p></div>
     <div><img class="shot" src="guide/pdf_sheet.jpg" alt="分割頁"><p class="cap">分割頁：上方有位置標示 A1 與小地圖</p></div>
   </div>
 </section>
 
+<section id="sPuzzle">
+  <h2><span class="no">14</span>拼圖遊戲模式</h2>
+  <div class="two">
+    <div>
+      <p>「拼貼 → 拼圖遊戲模式」打勾後再匯出：</p>
+      <ul>
+        <li>每張紙<b>不印位置標示</b>（A1、B2…），只在角落印一個小小的編號（#1、#2…）。</li>
+        <li>印出來的<b>順序會打亂</b>。</li>
+        <li><b>最後一頁是答案</b>（老師用），標出每個編號應該放在哪裡。</li>
+      </ul>
+      <p>把紙發給各組，讓學生觀察畫面的線條、顏色，找出相鄰的紙拼起來。可以搭配「線稿」效果：先拼、再著色。</p>
+    </div>
+    <div><img class="shot" src="guide/puzzle_answer.jpg" alt="拼圖答案頁"><p class="cap">最後一頁：拼圖答案</p></div>
+  </div>
+</section>
+
 <section id="s11">
-  <h2><span class="no">11</span>剪貼拼成海報</h2>
+  <h2><span class="no">15</span>剪貼拼成海報</h2>
   <p>每張紙上方的紅字是位置：<b>字母是「列」</b>（由上往下 A、B、C…），<b>數字是「欄」</b>（由左往右 1、2、3…）。</p>
   <div class="grid-demo"><span>A1</span><span>A2</span><span>A3</span><span>B1</span><span>B2</span><span>B3</span></div>
   <ol class="big">
@@ -281,23 +352,41 @@ footer{text-align:center;color:var(--sub);font-size:14px;padding:10px 20px 34px;
 </section>
 
 <section id="s12">
-  <h2><span class="no">12</span>快捷鍵</h2>
+  <h2><span class="no">16</span>右鍵選單、復原與快捷鍵</h2>
+  <p><b>滑鼠右鍵</b>（手機：長按）在預覽上點一下，會出現功能選單：</p>
+  <ul>
+    <li>點在<b>文字或圖片</b>上：編輯文字、文字格式、複製、刪除、移到最上層／最下層、置中、放大縮小。</li>
+    <li>點在<b>海報空白處</b>：在這裡加入文字、加入圖片、置中、旋轉、<b>只印這一張／這一張不印</b>、切換檢視、匯出、列印。</li>
+  </ul>
+  <img class="shot" src="guide/ctxmenu.jpg" alt="右鍵選單">
+  <p class="cap">在海報空白處按右鍵</p>
+  <p>做錯了按「常用 → <b>復原</b>」（<kbd>Ctrl</kbd> + <kbd>Z</kbd>），最多可以退回 60 步。按 <kbd>F1</kbd> 可以隨時看快捷鍵一覽。Mac 請把 Ctrl 換成 ⌘。</p>
   <table>
     <tr><th>按鍵</th><th>功能</th></tr>
-    <tr><td><kbd>Ctrl</kbd> + <kbd>O</kbd></td><td>開啟檔案</td></tr>
-    <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>匯出 PDF</td></tr>
-    <tr><td><kbd>Ctrl</kbd> + <kbd>P</kbd></td><td>列印</td></tr>
-    <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></td><td>微調圖片位置 1 mm（加按 <kbd>Shift</kbd> 一次 10 mm）</td></tr>
-    <tr><td><kbd>Ctrl</kbd> + 滑鼠滾輪</td><td>預覽放大縮小</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>O</kbd> ／ <kbd>S</kbd> ／ <kbd>P</kbd></td><td>開啟檔案／匯出 PDF／列印</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd> ／ <kbd>Ctrl</kbd> + <kbd>Y</kbd></td><td>復原／取消復原</td></tr>
+    <tr><td><kbd>T</kbd> ／ <kbd>I</kbd></td><td>加入文字標題／加入圖片</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>D</kbd> ／ <kbd>Delete</kbd></td><td>複製／刪除選取的物件</td></tr>
+    <tr><td><kbd>Enter</kbd> 或 <kbd>F2</kbd></td><td>編輯文字</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>B</kbd></td><td>文字粗體</td></tr>
+    <tr><td><kbd>Tab</kbd> ／ <kbd>Esc</kbd></td><td>選下一個物件／取消選取</td></tr>
+    <tr><td>方向鍵（加 <kbd>Shift</kbd>）</td><td>移動 1 mm（10 mm）</td></tr>
+    <tr><td><kbd>+</kbd> ／ <kbd>-</kbd></td><td>放大／縮小選取的物件</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>E</kbd> ／ <kbd>Home</kbd></td><td>置中／回到原本大小位置</td></tr>
+    <tr><td><kbd>R</kbd> ／ <kbd>Shift</kbd> + <kbd>R</kbd></td><td>圖片向右／向左旋轉</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>]</kbd> ／ <kbd>[</kbd>（加 <kbd>Shift</kbd>）</td><td>上移／下移一層（移到最上／最下）</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>+</kbd> ／ <kbd>-</kbd> ／ <kbd>0</kbd></td><td>預覽放大／縮小／整頁（也可按住 Ctrl 轉滾輪）</td></tr>
+    <tr><td><kbd>V</kbd></td><td>切換「拼好的樣子／逐張檢視」</td></tr>
+    <tr><td><kbd>F1</kbd></td><td>快捷鍵一覽</td></tr>
   </table>
 </section>
 
 <section id="s13">
-  <h2><span class="no">13</span>常見問題</h2>
+  <h2><span class="no">17</span>常見問題</h2>
   <h3>拼起來大小不對、對不齊？</h3>
   <p>列印時一定要選「實際大小」或「100%」。另外確認每一張都是用同一台印表機、同樣設定印的。</p>
   <h3>邊緣有一條沒印出來？</h3>
-  <p>白邊設得比印表機印不到的範圍小。把白邊調大，或用「抓印表機邊界」「邊界測試頁」量看看（第 8 節）。</p>
+  <p>白邊設得比印表機印不到的範圍小。把白邊調大，或用「抓印表機邊界」「邊界測試頁」量看看（第 11 節）。</p>
   <h3>印出來很模糊？</h3>
   <p>原圖解析度不夠。看狀態列的 dpi，最好有 150 以上；換一張大一點的圖，或改用 PDF（例如從 PowerPoint、Word 另存成 PDF），PDF 放大不會糊。</p>
   <h3>Word／Excel 打不開？</h3>

@@ -37,7 +37,7 @@ section h2{font-size:26px;margin:0 0 24px;text-align:center;color:var(--blue2)}
 .card .ic{font-size:30px}
 .card h3{margin:6px 0 6px;font-size:18px}
 .card p{margin:0;color:var(--sub);font-size:14.5px}
-.dl{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.dl{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .dl .card{display:flex;flex-direction:column}
 .dl .card p{flex:1;margin-bottom:14px}
 .dl .go{background:var(--blue);color:#fff;text-align:center;padding:10px;border-radius:8px;text-decoration:none;font-weight:bold}
@@ -51,6 +51,7 @@ details{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin
 summary{cursor:pointer;font-weight:bold}
 footer{padding:30px 20px 40px;text-align:center;color:var(--sub);font-size:14px;line-height:1.9}
 footer b{color:var(--ink)}
+@media (max-width:1000px){ .dl{grid-template-columns:repeat(2,1fr)} }
 @media (max-width:820px){
   .hero .wrap{grid-template-columns:1fr;gap:26px}
   header.hero{padding:34px 0 40px}
@@ -69,7 +70,7 @@ footer b{color:var(--ink)}
   <div class="wrap">
     <div>
       <div class="brand"><img src="logo.png" alt="分割列印小幫手"><div><h1>分割列印小幫手</h1><span class="ver" id="ver">v1.1</span></div></div>
-      <p class="lead">把一張大圖、PDF、Word 或 Excel，拆成好幾張 A4 印出來，剪一剪、貼一貼，就是一張大海報。</p>
+      <p class="lead">把一張大圖、PDF、Word 或 Excel，拆成好幾張 A4 印出來，剪一剪、貼一貼，就是一張大海報。還能加字、做布條、做著色海報。</p>
       <div class="btns">
         <a class="btn pri" id="dlSetup" href="https://github.com/power19881210/split-print/releases/latest"><span class="ic">⬇</span><span>下載 Windows 安裝檔<small id="dlSetupInfo">Windows 10 / 11・免系統管理員權限</small></span></a>
         <a class="btn sec" href="online.html"><span class="ic">🌐</span><span>直接線上使用<small>免安裝，電腦、手機都能開</small></span></a>
@@ -86,10 +87,13 @@ footer b{color:var(--ink)}
     <div class="cards">
       <div class="card"><div class="ic">🧩</div><h3>大圖拆成多張</h3><p>指定橫向幾張、幾欄幾列，或直接指定海報寬度幾公分，自動算好要幾張紙。</p></div>
       <div class="card"><div class="ic">🖱</div><h3>拖曳排位置</h3><p>預覽上直接拖曳圖片、放大縮小、置中靠邊，熟悉的功能區操作畫面，上手很快。</p></div>
-      <div class="card"><div class="ic">📏</div><h3>白邊不怕被吃掉</h3><p>可抓印表機邊界（Windows 版），或印「邊界測試頁」，清楚知道每張要留多少邊。</p></div>
+      <div class="card"><div class="ic">📏</div><h3>白邊不怕被吃掉</h3><p>可抓印表機邊界（Windows 版），或印「邊界測試頁」；還有常用海報尺寸快選與省紙建議。</p></div>
       <div class="card"><div class="ic">✂</div><h3>拼貼輔助</h3><p>每張都有裁切線、重疊虛線、對位記號、A1／B2 位置標示和小地圖，不會拼錯。</p></div>
       <div class="card"><div class="ic">📄</div><h3>各種檔案都能用</h3><p>圖片、PDF 都可以；Windows 版還能直接開 Word、Excel、PowerPoint。</p></div>
-      <div class="card"><div class="ic">🖨</div><h3>輸出 PDF 好列印</h3><p>產生分割好的 PDF，第一頁附拼貼說明。PDF 檔放大也不會糊。</p></div>
+      <div class="card"><div class="ic">🖨</div><h3>輸出 PDF 好列印</h3><p>產生分割好的 PDF，第一頁附拼貼說明；多頁 PDF 可以一次全部分割。只想重印壞掉的那一張也可以。</p></div>
+      <div class="card"><div class="ic">🅰</div><h3>加字、加圖、做布條</h3><p>直接在海報上打標題、放好幾張照片排成拼貼海報；也能一鍵做運動會、畢業典禮的長條布條。</p></div>
+      <div class="card"><div class="ic">🎨</div><h3>著色海報與拼圖遊戲</h3><p>把圖變成線稿讓學生分組著色；或打亂順序變成拼圖，最後一頁附老師用答案。</p></div>
+      <div class="card"><div class="ic">⌨</div><h3>右鍵選單與快捷鍵</h3><p>右鍵叫出常用功能，Ctrl+Z 復原，熟悉的快捷鍵都能用；設定會自動記住。</p></div>
     </div>
   </div>
 </section>
@@ -104,6 +108,10 @@ footer b{color:var(--ink)}
       <div class="card"><div class="ic">🗂</div><h3>免安裝版</h3>
         <p>解壓縮後雙擊「分割列印小幫手.exe」就能用，可以放隨身碟帶著走。</p>
         <a class="go" id="dlZip" href="https://github.com/power19881210/split-print/releases/latest">下載免安裝版（.zip）</a></div>
+      <div class="card"><div class="ic">🍎</div><h3>Mac 版</h3>
+        <p>Apple 晶片（M1 以後）選 arm64，舊款 Intel 選 x64。第一次開啟請到「系統設定 → 隱私權與安全性」按「強制打開」。</p>
+        <a class="go" id="dlMacArm" href="https://github.com/power19881210/split-print/releases/latest" style="margin-bottom:6px">下載 Mac（Apple 晶片）</a>
+        <a class="go" id="dlMacX64" href="https://github.com/power19881210/split-print/releases/latest" style="background:#5b6773">下載 Mac（Intel）</a></div>
       <div class="card"><div class="ic">🌐</div><h3>網頁版</h3>
         <p>不用下載，打開就能用，手機、平板、Mac 也可以。（Word／Excel 要先另存成 PDF）</p>
         <a class="go" href="online.html">開啟網頁版</a></div>
@@ -143,8 +151,10 @@ footer b{color:var(--ink)}
       <p>白邊設得比印表機印不到的範圍小。到「版面配置」把四周白邊調大，或印「邊界測試頁」量看看。Windows 版可以按「抓印表機邊界」。</p></details>
     <details><summary>Word／Excel 檔打不開？</summary>
       <p>網頁版沒辦法直接讀，請在 Office 裡「另存新檔 → PDF」。Windows 版可以直接開，但電腦要有安裝 Microsoft Office（或 LibreOffice）。</p></details>
+    <details><summary>Mac 打不開，說「無法驗證開發者」或「已損毀」？</summary>
+      <p>因為沒有購買 Apple 開發者簽章。請到「系統設定 → 隱私權與安全性」，在下方找到分割列印小幫手，按「<b>強制打開</b>」。如果出現「已損毀」，打開「終端機」輸入：<br><code>xattr -cr "/Applications/分割列印小幫手.app"</code><br>再開一次即可。也可以直接用網頁版。</p></details>
     <details><summary>怎麼解除安裝？</summary>
-      <p>Windows「設定 → 應用程式」找到「分割列印小幫手」按解除安裝；或從開始功能表的「解除安裝 分割列印小幫手」。</p></details>
+      <p>Windows：「設定 → 應用程式」找到「分割列印小幫手」按解除安裝。Mac：把「應用程式」裡的分割列印小幫手丟到垃圾桶。</p></details>
   </div>
 </section>
 
@@ -167,6 +177,9 @@ fetch('https://api.github.com/repos/power19881210/split-print/releases/latest')
     if(setup){ ['dlSetup','dlSetup2'].forEach(id=>document.getElementById(id).href=setup.browser_download_url);
       document.getElementById('dlSetupInfo').textContent='Windows 10 / 11・免系統管理員權限・'+mb(setup); }
     if(zip) document.getElementById('dlZip').href=zip.browser_download_url;
+    const ma=find(/Mac_arm64\.dmg$/i), mx=find(/Mac_x64\.dmg$/i);
+    if(ma) document.getElementById('dlMacArm').href=ma.browser_download_url;
+    if(mx) document.getElementById('dlMacX64').href=mx.browser_download_url;
     const d=new Date(rel.published_at);
     document.getElementById('relInfo').innerHTML=`目前版本 ${v}（${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} 更新）・<a href="${rel.html_url}">版本說明與所有檔案</a>`;
   }).catch(()=>{});

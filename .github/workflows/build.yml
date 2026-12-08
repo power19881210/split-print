@@ -1,4 +1,4 @@
-name: 打包 Windows 安裝檔
+name: 打包 Windows 與 Mac 版
 on:
   push:
     branches: [main]
@@ -35,7 +35,35 @@ jobs:
             分割列印小幫手 v${{ steps.v.outputs.ver }}
             - SplitPrint_v${{ steps.v.outputs.ver }}_Setup.exe：安裝檔，雙擊安裝，不需要系統管理員權限
             - SplitPrint_v${{ steps.v.outputs.ver }}_Portable.zip：免安裝版，解壓縮後雙擊「分割列印小幫手.exe」
+            - SplitPrint_v${{ steps.v.outputs.ver }}_Mac_arm64.dmg：Mac（M1 以後的 Apple 晶片）
+            - SplitPrint_v${{ steps.v.outputs.ver }}_Mac_x64.dmg：Mac（Intel 晶片）
             設計：屏東縣復興國小 專輔老師 張育宏與Claude共同協作｜免費使用，請勿拿來營利
           files: |
             app/dist/*.exe
             app/dist/*.zip
+
+  mac:
+    needs: build
+    runs-on: macos-latest
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - run: npx electron-builder --mac --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+      - name: 讀版本號
+        id: v
+        shell: bash
+        run: echo "ver=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: app/dist/*.dmg
+      - name: 上傳到同一個 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.ver }}
+          files: app/dist/*.dmg

@@ -24,16 +24,19 @@ try{ $b=$x.Workbooks.Open(${q(src)},0,$true); $b.ExportAsFixedFormat(0,${q(out)}
     ps=`$ErrorActionPreference='Stop'; $p=New-Object -ComObject PowerPoint.Application
 try{ $s=$p.Presentations.Open(${q(src)},-1,0,0); $s.SaveAs(${q(out)},32); $s.Close() } finally { $p.Quit() }`;
   }
-  try{ await runPS(ps); if(fs.existsSync(out)) return; }catch(e){ console.warn('Office COM failed',e.message); }
+  if(process.platform==='win32'){ try{ await runPS(ps); if(fs.existsSync(out)) return; }catch(e){ console.warn('Office COM failed',e.message); } }
   // 備案：LibreOffice
-  const cands=['C:\\Program Files\\LibreOffice\\program\\soffice.exe','C:\\Program Files (x86)\\LibreOffice\\program\\soffice.exe'];
+  const cands=['C:\\Program Files\\LibreOffice\\program\\soffice.exe','C:\\Program Files (x86)\\LibreOffice\\program\\soffice.exe',
+    '/Applications/LibreOffice.app/Contents/MacOS/soffice','/usr/bin/soffice','/usr/local/bin/soffice'];
   const so=cands.find(f=>fs.existsSync(f));
   if(so){
     await new Promise((ok,no)=>execFile(so,['--headless','--convert-to','pdf','--outdir',path.dirname(out),src],{timeout:180000,windowsHide:true},e=>e?no(e):ok()));
     const lo=path.join(path.dirname(out), path.basename(src).replace(/\.[^.]+$/,'.pdf'));
     if(fs.existsSync(lo)){ fs.renameSync(lo,out); return; }
   }
-  throw new Error('找不到可用的 Microsoft Office（或 LibreOffice）來轉檔。請在 Office 裡先「另存新檔 → PDF」再選 PDF 檔。');
+  throw new Error(process.platform==='win32'
+    ? '找不到可用的 Microsoft Office（或 LibreOffice）來轉檔。請在 Office 裡先「另存新檔 → PDF」再選 PDF 檔。'
+    : 'Mac 版需要安裝免費的 LibreOffice 才能直接開 Office 檔；或請在 Office 裡先「另存新檔 → PDF」再選 PDF 檔。');
 }
 
 ipcMain.handle('convertOffice', async (e, bytes, ext)=>{
@@ -43,6 +46,7 @@ ipcMain.handle('convertOffice', async (e, bytes, ext)=>{
   finally{ for(const f of [src,out]) try{ fs.unlinkSync(f); }catch(_){} }
 });
 ipcMain.handle('getPrinters', async ()=>{
+  if(process.platform!=='win32') throw new Error('這個功能只有 Windows 版有，請改用「邊界測試頁」。');
   const ps=`[Console]::OutputEncoding=[Text.Encoding]::UTF8
 Add-Type -AssemblyName System.Drawing
 $def=(New-Object System.Drawing.Printing.PrinterSettings).PrinterName
@@ -71,7 +75,7 @@ ipcMain.handle('printPdf', async (e, bytes, name)=>{
 });
 
 app.whenReady().then(()=>{
-  Menu.setApplicationMenu(null);
+  if(process.platform!=='darwin') Menu.setApplicationMenu(null);   // Mac 保留系統選單（⌘Q、拷貝貼上）
   const win=new BrowserWindow({width:1280,height:860,show:false,minWidth:420,minHeight:500,title:'分割列印小幫手',
     icon:path.join(__dirname,'icon.png'),backgroundColor:'#f4f6f8',
     webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false}});
