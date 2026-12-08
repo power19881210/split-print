@@ -72,11 +72,12 @@ ipcMain.handle('printPdf', async (e, bytes, name)=>{
 
 app.whenReady().then(()=>{
   Menu.setApplicationMenu(null);
-  const win=new BrowserWindow({width:1280,height:860,minWidth:420,minHeight:500,title:'分割列印小幫手',
+  const win=new BrowserWindow({width:1280,height:860,show:false,minWidth:420,minHeight:500,title:'分割列印小幫手',
     icon:path.join(__dirname,'icon.png'),backgroundColor:'#f4f6f8',
     webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false}});
   win.webContents.setWindowOpenHandler(({url})=>{ if(/^https?:/.test(url)) shell.openExternal(url); return {action:'deny'}; });
   win.webContents.on('will-navigate',(ev,url)=>{ if(!url.startsWith('file:')) ev.preventDefault(); });
+  win.once('ready-to-show',()=>{ win.maximize(); win.show(); });
   win.loadFile(path.join(__dirname,'index.html'));
 });
 app.on('window-all-closed',()=>app.quit());
