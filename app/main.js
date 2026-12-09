@@ -66,6 +66,16 @@ ipcMain.handle('savePdf', async (e, bytes, name)=>{
   if(r.canceled||!r.filePath) return null;
   fs.writeFileSync(r.filePath, Buffer.from(bytes)); return r.filePath;
 });
+ipcMain.handle('saveProject', async (e, bytes, name)=>{
+  const win=BrowserWindow.fromWebContents(e.sender);
+  const filename=path.basename(name);
+  const result=await dialog.showSaveDialog(win,{title:'儲存可編輯專案',
+    defaultPath:path.join(app.getPath('documents'),filename),filters:[{name:'分割列印專案',extensions:['splitprint']}]});
+  if(result.canceled||!result.filePath) return null;
+  const filepath=result.filePath.toLowerCase().endsWith('.splitprint')?result.filePath:result.filePath+'.splitprint';
+  await fs.promises.writeFile(filepath,Buffer.from(bytes));
+  return filepath;
+});
 ipcMain.handle('printPdf', async (e, bytes, name)=>{
   const f=path.join(os.tmpdir(), name.replace(/[\\/:*?"<>|]/g,'_'));
   fs.writeFileSync(f, Buffer.from(bytes));

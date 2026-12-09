@@ -1,7 +1,7 @@
 {
   "name": "split-print",
   "productName": "分割列印小幫手",
-  "version": "1.5.0",
+  "version": "1.6.0-beta.1",
   "description": "分割列印小幫手",
   "main": "main.js",
   "author": "屏東縣復興國小 張育宏",
