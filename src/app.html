@@ -30,7 +30,7 @@ button,select,input,textarea{font:inherit}
 #advancedToggle{display:none}
 .quick-field{display:grid;gap:3px;min-width:0}
 .quick-field label{font-size:12px;color:var(--sub);font-weight:600}
-.quick-setup select,.quick-setup button,.quick-actions button{min-height:38px;border:1px solid #aebdd0;border-radius:6px;background:#fff;color:var(--ink);padding:6px 10px}
+.quick-setup select,.quick-setup input,.quick-setup button,.quick-actions button{min-height:38px;border:1px solid #aebdd0;border-radius:6px;background:#fff;color:var(--ink);padding:6px 10px}
 .quick-print button{cursor:pointer;font-weight:600;white-space:nowrap}
 .quick-actions button:hover:not(:disabled),.quick-setup button:hover:not(:disabled){background:var(--hover)}
 .quick-actions button:disabled{opacity:.45;cursor:default}
@@ -180,7 +180,7 @@ body.desk .webonly{display:none!important}
   .quick-setup,.quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#fff;flex:none}
   .quick-setup{padding:10px 8px;border-bottom:1px solid var(--line)}
   .quick-actions{order:1;align-items:center;min-height:calc(var(--mobile-dock) + env(safe-area-inset-bottom));padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:12}
-  .quick-setup select,.quick-setup button,.quick-actions button{width:100%;min-height:42px;padding-inline:5px}
+  .quick-setup select,.quick-setup input,.quick-setup button,.quick-actions button{width:100%;min-height:42px;padding-inline:5px}
   .quick-actions .quick-primary{grid-column:span 1}
   #advancedTools{position:fixed;inset:auto 0 calc(var(--mobile-dock) + env(safe-area-inset-bottom)) 0;z-index:11;max-height:min(64dvh,480px);display:flex;flex-direction:column;background:var(--rib);border-radius:14px 14px 0 0;border:1px solid var(--line);box-shadow:0 -8px 24px #183e7029;overflow:hidden}
   #advancedTools[hidden]{display:none}
@@ -218,7 +218,7 @@ body.desk .webonly{display:none!important}
 <body>
 <div class="titlebar">
   <img class="logo" alt="" src="data:image/png;base64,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">
-  <b>分割列印小幫手</b><span class="ver" id="verTxt">v1.7</span>
+  <b>分割列印小幫手</b><span class="ver" id="verTxt">v1.7.1</span>
   <div class="doc" id="docName">把大圖拆成多張紙，印出來拼成海報</div>
   <button type="button" class="title-save" data-act="saveProject">儲存專案</button>
 </div>
@@ -235,11 +235,13 @@ body.desk .webonly{display:none!important}
     <button type="button" data-act="open">開啟檔案</button>
     <div class="quick-field"><label for="quickPaper">紙張</label><select id="quickPaper"></select></div>
     <div class="quick-field"><button type="button" id="quickGrid" data-act="gridPicker">選張數</button></div>
+    <div class="quick-field"><label for="quickOverlap">重疊（mm）</label><input type="number" id="quickOverlap" min="0" max="50" step="1" inputmode="numeric"></div>
   </div>
 <div id="advancedToggle">
   <button class="btn" data-act="saveProject">儲存專案</button>
   <button class="btn" data-act="templates">常用版型</button>
   <button class="btn" data-act="printerMargin">印表機邊界</button>
+  <button class="btn" data-act="savePrintDefaults">記為列印預設</button>
   <button class="btn need need-crop" data-act="crop">裁切滿版</button>
 </div>
 <div class="tabs" id="tabs">
@@ -357,7 +359,7 @@ body.desk .webonly{display:none!important}
     </div></div><div class="gname">紙張</div></div>
     <div class="grp"><div class="gbody"><div class="col">
       <div class="fld"><span class="lb">四周白邊</span><input type="number" id="margin" min="3" max="30" step="0.5" value="8"> mm</div>
-      <div class="fld"><span class="lb">重疊邊</span><input type="number" id="overlap" min="0" max="50" step="1" value="10"> mm</div>
+      <div class="fld"><span class="lb">重疊邊</span><input type="number" id="overlap" min="0" max="50" step="1" value="10"> mm <button type="button" class="sm" data-act="savePrintDefaults">記為列印預設</button></div>
       <div class="note">白邊＝印表機印不到的地方；重疊＝相鄰兩張重複印的寬度</div>
     </div>
     <div class="col">
@@ -531,7 +533,7 @@ body.desk .webonly{display:none!important}
 (function(){
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const VER='v1.7';
+const VER='v1.7.1';
 const PAPERS={A4:[210,297],A3:[297,420],B4:[257,364],B5:[182,257],A5:[148,210],Letter:[215.9,279.4]};
 const MM=72/25.4;
 const desk=window.desktopBridge||null;
@@ -591,28 +593,66 @@ function newCanvas(w,h){ const c=document.createElement('canvas'); c.width=Math.
 // ---------- 記住設定 ----------
 const SAVE_IDS=['paper','margin','overlap','mode','cols','gc','gr','tw','optCut','optMark','optAssembly','optLabel','optGuide','optSkip','optRaster','lineW','cutW'];
 const LS_KEY='splitprint.settings.v1';
+const PRINT_DEFAULTS_KEY='splitprint.printDefaults.v1';
+const PRINT_DEFAULT_FIELDS=SAVE_IDS.filter(id=>id!=='optGuide'&&id!=='lineW');
+
 const PRINT_EDGE_KEYS=['top','bottom','left','right'];
 function readPrintEdges(profile){
   if(!profile||!Object.prototype.hasOwnProperty.call(PAPERS,profile.paper)||typeof profile.land!=='boolean'||
       !PRINT_EDGE_KEYS.every(key=>Number.isFinite(profile[key])&&profile[key]>=0&&profile[key]<=26)) return null;
   return profile;
 }
+function collectSettings(ids){
+  const settings={orient:S.orient,printEdges:S.printEdges};
+  for(const id of ids){
+    const field=$('#'+id);
+    settings[id]=field.type==='checkbox'?field.checked:field.value;
+  }
+  return settings;
+}
+function applySettings(settings,ids){
+  if(!settings) return;
+  for(const id of ids){
+    const field=$('#'+id), value=settings[id];
+    if(field.type==='checkbox'){
+      if(typeof value==='boolean') field.checked=value;
+    }else if(typeof value==='string'&&(field.tagName!=='SELECT'||[...field.options].some(option=>option.value===value))){
+      field.value=value;
+    }
+  }
+  S.printEdges=readPrintEdges(settings.printEdges);
+  if(['auto','p','l'].includes(settings.orient)){
+    S.orient=settings.orient;
+    $$('[data-or]').forEach(button=>button.classList.toggle('on',button.dataset.or===S.orient));
+  }
+  syncModeRows();
+}
 function saveSettings(){
-  try{ const o={orient:S.orient,view:S.view,printEdges:S.printEdges};
-    SAVE_IDS.forEach(id=>{ const e=$('#'+id); o[id]=e.type==='checkbox'?e.checked:e.value; });
-    localStorage.setItem(LS_KEY,JSON.stringify(o)); }catch(e){}
+  try{ localStorage.setItem(LS_KEY,JSON.stringify({...collectSettings(SAVE_IDS),view:S.view})); }catch(e){}
 }
 function loadSettings(){
-  try{ const o=JSON.parse(localStorage.getItem(LS_KEY)||'null'); if(!o) return;
-    SAVE_IDS.forEach(id=>{ if(o[id]===undefined) return; const e=$('#'+id); if(e.type==='checkbox') e.checked=!!o[id]; else e.value=o[id]; });
-    S.printEdges=readPrintEdges(o.printEdges);
-    if(o.orient){ S.orient=o.orient; $$('[data-or]').forEach(x=>x.classList.toggle('on',x.dataset.or===S.orient)); }
-    if(o.view){ S.view=o.view; $$('[data-view]').forEach(x=>x.classList.toggle('on',x.dataset.view===S.view)); }
-    syncModeRows();
+  try{
+    const settings=JSON.parse(localStorage.getItem(LS_KEY)||'null');
+    applySettings(settings,SAVE_IDS);
+    if(['poster','sheets'].includes(settings?.view)){
+      S.view=settings.view;
+      $$('[data-view]').forEach(button=>button.classList.toggle('on',button.dataset.view===S.view));
+    }
   }catch(e){}
+  loadPrintDefaults();
+}
+function savePrintDefaults(){
+  try{
+    const defaults=collectSettings(PRINT_DEFAULT_FIELDS);
+    localStorage.setItem(PRINT_DEFAULTS_KEY,JSON.stringify(defaults));
+    msg(`已儲存列印預設（${esc(defaults.paper)}、重疊 ${num('#overlap',10,0,50)} mm）。下次開新圖或 PDF 會自動套用。`,'ok');
+  }catch(e){ msg('無法在這個瀏覽器儲存列印預設。','err'); }
+}
+function loadPrintDefaults(){
+  try{ applySettings(JSON.parse(localStorage.getItem(PRINT_DEFAULTS_KEY)||'null'),PRINT_DEFAULT_FIELDS); }catch(e){}
 }
 function resetSettings(){
-  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  try{ localStorage.removeItem(LS_KEY); localStorage.removeItem(PRINT_DEFAULTS_KEY); }catch(e){}
   const def={paper:'A4',margin:8,overlap:10,mode:'cols',cols:2,gc:2,gr:2,tw:100,optCut:true,optMark:true,optAssembly:false,optLabel:true,optGuide:true,optSkip:true,optRaster:false,lineW:'2',cutW:'2'};
   for(const id in def){ const e=$('#'+id); if(e.type==='checkbox') e.checked=def[id]; else e.value=def[id]; }
   S.printEdges=null;
@@ -683,6 +723,7 @@ const ACT={
   fit:()=>{ snap(); const it=selItem(); if(it){ fitItem(it); } else resetAdj(); update(); },
   pdf:()=>{ closeBack(); exportPdf(); }, saveAs:()=>{ closeBack(); saveAsPdf(); }, print:()=>{ closeBack(); printPdf(); },
   zoomFit:()=>setZoom(1), zoom100:()=>setZoom(S.zoom100||1), zoomIn:()=>setZoom(S.zoom*1.15), zoomOut:()=>setZoom(S.zoom/1.15),
+  savePrintDefaults:()=>savePrintDefaults(),
   testPage:()=>{ closeBack(); marginTestPage(); }, marginHelp:()=>marginHelp(), printerMargin:()=>printerMargin(),
   howto:()=>howto(), closeBack:()=>closeBack(), about:()=>openBack('about'),
   guide:()=>{ const a=document.createElement('a'); a.href=GUIDE_URL; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }, resetSettings:()=>resetSettings(),
@@ -723,6 +764,10 @@ const quickPaper=$('#quickPaper');
 copyOptions($('#paper'),quickPaper);
 for(const option of quickPaper.options) option.textContent=option.value;
 quickPaper.addEventListener('change',()=>{ $('#paper').value=quickPaper.value; update(); });
+$('#quickOverlap').addEventListener('change',()=>{
+  $('#overlap').value=num('#quickOverlap',num('#overlap',10,0,50),0,50);
+  update();
+});
 $('#preset').addEventListener('change',()=>{ applyPreset($('#preset').value); $('#preset').value=''; });
 $('#sheetPreset').addEventListener('change',e=>{
   const preset=e.target;
@@ -944,6 +989,7 @@ async function loadFile(file){
     else if(file.type.startsWith('image/')||['jpg','jpeg','png','gif','bmp','webp','jfif'].includes(ext)){
       const d=await readImage(bytes,file.type); S.src={kind:'image',name:file.name,...d,preview:d.img,pxW:d.w,pxH:d.h,srcRot:0,id:S.uid++};
     }else { msg('這個檔案格式不支援，請選圖片、PDF 或分割列印專案。','err'); return; }
+    loadPrintDefaults();
     const importedPhoto=S.src.kind==='image';
     newProject(file.name,importedPhoto);
     if(importedPhoto) promptImageAdjustment();
@@ -1402,6 +1448,7 @@ function update(){
   clearTimeout(saveT); saveT=setTimeout(saveSettings,400);
   const o=readOpts();
   quickPaper.value=o.paper;
+  $('#quickOverlap').value=o.overlap;
   $('#resizeHint').hidden=!S.resizeHint;
   if(!S.src){ $('#quickGrid').textContent='選張數'; return; }
   S.opts=o; S.layout=computeLayout(o);
