@@ -83,7 +83,16 @@ button,select,input,textarea{font:inherit}
 #bar .x{margin-left:auto;border:0;background:none;cursor:pointer;font-size:16px;color:inherit}
 #stage{flex:1;overflow:auto;position:relative;padding:28px;display:flex}
 #stage.drag{outline:3px dashed var(--blue);outline-offset:-10px;background:#e1e8f3}
-#cvWrap{margin:auto}
+#cvWrap{margin:auto;position:relative}
+#imageHandles{position:absolute;inset:0;pointer-events:none}
+#imageHandles button{position:absolute;width:24px;height:24px;padding:0;border:0;transform:translate(-50%,-50%);pointer-events:auto;background:none;touch-action:none}
+#imageHandles button::after{content:"";display:block;width:9px;height:9px;margin:auto;border:2px solid #185abd;border-radius:50%;background:white}
+#imageFrame{position:absolute;border:1px solid #185abd}
+.title-save{display:none}
+@media(max-width:760px){
+  .titlebar .title-save{display:block;border:1px solid #ffffff80;border-radius:4px;background:transparent;color:white;white-space:nowrap;padding:3px 6px}
+  .title-save:disabled{opacity:.45}
+}
 #cv{display:block;touch-action:none;cursor:grab}
 #cv.moving{cursor:grabbing}
 #cv.pick{cursor:pointer}
@@ -202,8 +211,9 @@ body.desk .webonly{display:none!important}
 <body>
 <div class="titlebar">
   <img class="logo" alt="" src="data:image/png;base64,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">
-  <b>分割列印小幫手</b><span class="ver" id="verTxt">v1.5</span>
+  <b>分割列印小幫手</b><span class="ver" id="verTxt">v1.6</span>
   <div class="doc" id="docName">把大圖拆成多張紙，印出來拼成海報</div>
+  <button type="button" class="title-save" data-act="saveProject">儲存專案</button>
 </div>
 
   <div class="quick-actions" role="group" aria-label="輸出與工具">
@@ -241,6 +251,7 @@ body.desk .webonly{display:none!important}
     <div class="grp"><div class="gbody">
       <button class="big" data-act="open"><span class="ic">📂</span>開啟<br>檔案</button>
       <div class="col">
+        <button class="sm" data-act="saveProject">儲存專案</button>
         <button class="sm" id="btnUndo" data-act="undo"><span class="ic">↶</span>復原</button>
         <button class="sm" id="btnRedo" data-act="redo"><span class="ic">↷</span>取消復原</button>
       </div>
@@ -394,6 +405,7 @@ body.desk .webonly{display:none!important}
       <label class="ck"><input type="checkbox" id="optSkip" checked>略過完全空白的頁</label>
       <label class="ck"><input type="checkbox" id="optRaster">相容模式（PDF 轉成圖片輸出）</label>
     </div><div class="col">
+      <label class="ck"><input type="checkbox" id="optAssembly">標示剪裁與塗膠</label>
       <div class="fld"><span>裁切線粗細</span><select id="cutW"><option value="1">細</option><option value="2" selected>中</option><option value="3">粗</option><option value="4">特粗</option></select></div>
       <div class="note" style="max-width:150px">印表機印得太淡、剪的時候看不清楚，就選粗一點</div>
     </div></div><div class="gname">拼貼輔助</div></div>
@@ -458,13 +470,14 @@ body.desk .webonly{display:none!important}
     <div id="emptyFmt" style="font-size:12px">支援：圖片、PDF、分割列印專案<br>Word／Excel 請先「另存新檔 → PDF」</div>
     <div class="alt"><button data-act="templates">常用版型</button><button data-act="newBlank">⬜ 空白海報</button><button data-act="newBanner"><svg class="bn bns" width="17" height="17" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 6h26" stroke="#8a6d3b" stroke-width="2" stroke-linecap="round"/><path d="M6 6v4M26 6v4" stroke="#8a6d3b" stroke-width="1.6"/><rect x="2" y="10" width="28" height="12" rx="1.5" fill="#c81e3c"/><path d="M2 22l3 4 3-4M24 22l3 4 3-4" fill="#c81e3c"/><rect x="5" y="13" width="5" height="6" rx="1" fill="#fff"/><rect x="13.5" y="13" width="5" height="6" rx="1" fill="#fff"/><rect x="22" y="13" width="5" height="6" rx="1" fill="#fff"/></svg> 布條（長條字）</button></div>
   </div>
-  <div id="cvWrap" class="hide"><canvas id="cv"></canvas></div>
+  <div id="cvWrap" class="hide"><canvas id="cv"></canvas><div id="imageHandles" hidden><div id="imageFrame"></div></div></div>
 </div>
 
 <div class="status">
   <span id="stSheets">尚未開啟檔案</span>
   <span id="stSize"></span>
   <span id="stMargin" class="opt"></span>
+  <span id="assemblyLegend" hidden>橘色剪白邊・藍色塗膠</span>
   <span id="stDpi" class="opt"></span>
   <span class="sp"></span>
   <span class="zoom"><button data-act="zoomOut">－</button><input type="range" id="zoom" min="25" max="400" value="100"><button data-act="zoomIn">＋</button><span id="zoomTxt">100%</span></span>
@@ -502,7 +515,7 @@ body.desk .webonly{display:none!important}
 (function(){
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const VER='v1.5';
+const VER='v1.6';
 const PAPERS={A4:[210,297],A3:[297,420],B4:[257,364],B5:[182,257],A5:[148,210],Letter:[215.9,279.4]};
 const MM=72/25.4;
 const desk=window.desktopBridge||null;
@@ -557,7 +570,7 @@ function loadImgEl(url){ return new Promise((ok,no)=>{ const im=new Image(); im.
 function newCanvas(w,h){ const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w)); c.height=Math.max(1,Math.round(h)); return c; }
 
 // ---------- 記住設定 ----------
-const SAVE_IDS=['paper','margin','overlap','mode','cols','gc','gr','tw','optCut','optMark','optLabel','optGuide','optSkip','optRaster','lineW','cutW'];
+const SAVE_IDS=['paper','margin','overlap','mode','cols','gc','gr','tw','optCut','optMark','optAssembly','optLabel','optGuide','optSkip','optRaster','lineW','cutW'];
 const LS_KEY='splitprint.settings.v1';
 function saveSettings(){
   try{ const o={orient:S.orient,view:S.view};
@@ -574,7 +587,7 @@ function loadSettings(){
 }
 function resetSettings(){
   try{ localStorage.removeItem(LS_KEY); localStorage.removeItem(GA_KEY); }catch(e){} S.guideAsked=false;
-  const def={paper:'A4',margin:8,overlap:10,mode:'cols',cols:2,gc:2,gr:2,tw:100,optCut:true,optMark:true,optLabel:true,optGuide:true,optSkip:true,optRaster:false,lineW:'2',cutW:'2'};
+  const def={paper:'A4',margin:8,overlap:10,mode:'cols',cols:2,gc:2,gr:2,tw:100,optCut:true,optMark:true,optAssembly:false,optLabel:true,optGuide:true,optSkip:true,optRaster:false,lineW:'2',cutW:'2'};
   for(const id in def){ const e=$('#'+id); if(e.type==='checkbox') e.checked=def[id]; else e.value=def[id]; }
   S.orient='auto'; $$('[data-or]').forEach(x=>x.classList.toggle('on',x.dataset.or==='auto'));
   syncModeRows(); closeBack(); update(); msg('已還原成預設設定。','ok');
@@ -656,7 +669,13 @@ $$('[data-fx]').forEach(b=>b.onclick=()=>{ if(b.disabled) return; snap(); S.fx=b
 function syncModeRows(){ const m=$('#mode').value;
   $('#rowCols').classList.toggle('hide',m!=='cols'); $('#rowGrid').classList.toggle('hide',m!=='grid'); $('#rowWidth').classList.toggle('hide',m!=='width'); }
 $('#mode').addEventListener('change',()=>{ syncModeRows(); resetAdj(); update(); });
-['#cutW','#paper','#margin','#overlap','#cols','#gc','#gr','#tw','#optCut','#optMark','#optLabel','#optGuide','#optSkip','#optRaster','#optPuzzle','#pad','#bgColor','#frameW','#frameColor'].forEach(id=>{ $(id).addEventListener('input',update); $(id).addEventListener('change',update); });
+['#cutW','#paper','#margin','#overlap','#cols','#gc','#gr','#tw','#optCut','#optMark','#optAssembly','#optLabel','#optGuide','#optSkip','#optRaster','#optPuzzle','#pad','#bgColor','#frameW','#frameColor'].forEach(id=>{ $(id).addEventListener('input',update); $(id).addEventListener('change',update); });
+$('#optAssembly').addEventListener('change',()=>{
+  if($('#optAssembly').checked){
+    showSheetView();
+    msg('逐張預覽：橘色是要剪掉的白邊，藍色是塗膠的重疊區。','info');
+  }
+});
 $('#lineW').addEventListener('change',()=>{ S.fxPrev=null; update(); });
 $('#optAllPages').addEventListener('change',()=>{ S.allPages=$('#optAllPages').checked; });
 $('#scalePct').addEventListener('change',()=>{ snap(); const v=num('#scalePct',100,10,400)/100, it=selItem();
@@ -762,16 +781,36 @@ async function saveProjectFile(){
   try{
     const file=new Blob([JSON.stringify(projectData())],{type:'application/json'});
     const filename=baseName(S.src.name).replace(/[\\/:*?"<>|]/g,'_')+'.splitprint';
+    if(desk?.saveProject){
+      const location=await desk.saveProject(new Uint8Array(await file.arrayBuffer()),filename);
+      if(location) msg('已儲存專案：'+esc(location),'ok');
+      else msg('已取消儲存專案。','info');
+      return;
+    }
     const downloads=await dlP;
     if(!desk&&downloads) await downloads.save({filename,data:file});
     else {
+      if(window.showSaveFilePicker){
+        try{
+          const handle=await window.showSaveFilePicker({suggestedName:filename,types:[
+            {description:'分割列印專案',accept:{'application/json':['.splitprint']}}
+          ]});
+          const writer=await handle.createWritable();
+          await writer.write(file); await writer.close();
+          msg('已儲存專案：'+esc(handle.name),'ok');
+          return;
+        }catch(err){
+          if(err.name==='AbortError'){ msg('已取消儲存專案。','info'); return; }
+          if(err.name!=='SecurityError'&&err.name!=='NotAllowedError') throw err;
+        }
+      }
       const url=URL.createObjectURL(file);
       const link=document.createElement('a');
       link.href=url; link.download=filename;
       document.body.appendChild(link); link.click(); link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),60000);
     }
-    msg('已下載可編輯專案。下次用「開啟檔案」就能繼續編輯。','ok');
+    msg('已送出專案下載。可在瀏覽器的下載清單找「'+esc(filename)+'」。','ok');
   }catch(err){ msg('專案儲存失敗：'+esc(err.message||err),'err'); }
   finally{ busy(false); }
 }
@@ -837,8 +876,12 @@ async function loadProjectFile(file){
     S.crop=src.kind!=='blank'&&project.crop===true;
     S.fx=['none','gray','line','light'].includes(project.fx)?project.fx:'none';
     S.allPages=src.kind==='pdf'&&project.allPages===true;
-    const {k,dx,dy}=project.adj||{};
-    if(k>0&&[k,dx,dy].every(Number.isFinite)) S.adj={k,dx,dy};
+    const {k,dx,dy,stretchX,stretchY}=project.adj||{};
+    if(k>0&&[k,dx,dy].every(Number.isFinite)){
+      S.adj={k,dx,dy};
+      if(stretchX>=0.02&&stretchX<=20) S.adj.stretchX=stretchX;
+      if(stretchY>=0.02&&stretchY<=20) S.adj.stretchY=stretchY;
+    }
     S.only=Array.isArray(project.only)?new Set(project.only.filter(label=>typeof label==='string'&&/^[A-Z]+\d+$/.test(label))):null;
     $('#onlyTxt').value=S.only?[...S.only].sort(sortLabel).join(', '):'';
     $('#optAllPages').checked=S.allPages;
@@ -960,7 +1003,7 @@ function newBlankDlg(){
   $('#nbPreset').onchange=()=>{ const v=$('#nbPreset').value; if(v){ const [w,h]=v.split('x'); $('#nbW').value=w; $('#nbH').value=h; } };
 }
 function bannerDlg(){
-  const b=(S.src&&S.src.banner)||{text:'歡迎蒞臨復興國小',size:26,font:0,bold:true,color:'#c81e3c',bg:'#ffffff',stroke:false,strokeColor:'#ffffff'};
+  const b=(S.src&&S.src.banner)||{text:'歡迎光臨這個世界',size:26,font:0,bold:true,color:'#c81e3c',bg:'#ffffff',stroke:false,strokeColor:'#ffffff'};
   dialog('布條（長條字）',`<div class="frm">
     <label>布條文字</label><input type="text" id="bnText" value="${esc(b.text)}">
     <label>布條高度（公分）</label><input type="number" id="bnSize" value="${b.size}" min="3" max="200">
@@ -1188,7 +1231,7 @@ function readOpts(){
   return { paper:$('#paper').value, orient:S.orient, mode:$('#mode').value,
     cols:Math.round(num('#cols',2,1,40)), gc:Math.round(num('#gc',2,1,40)), gr:Math.round(num('#gr',2,1,40)), tw:num('#tw',100,5,3000)*10,
     margin:num('#margin',8,3,30), overlap:num('#overlap',10,0,50),
-    cut:$('#optCut').checked, mark:$('#optMark').checked, label:$('#optLabel').checked,
+    cut:$('#optCut').checked, mark:$('#optMark').checked, assembly:$('#optAssembly').checked, label:$('#optLabel').checked,
     guide:$('#optGuide').checked, cutW:+$('#cutW').value||2, skip:$('#optSkip').checked, raster:$('#optRaster').checked, puzzle:$('#optPuzzle').checked,
     pad:num('#pad',0,0,20)/100, bg:$('#bgColor').value, frameW:num('#frameW',0,0,50), frameColor:$('#frameColor').value };
 }
@@ -1218,7 +1261,9 @@ function contentOutside(L){
   return contentRects(L).some(r=>r.x<-0.5||r.y<-0.5||r.x+r.w>L.areaW+0.5||r.y+r.h>L.areaH+0.5);
 }
 function contentRects(L){
-  const r=[{x:L.ox,y:L.oy,w:L.w,h:L.h}];
+  const r=L.cropBox||S.src.kind==='blank'||S.opts.pad>0||S.opts.frameW>0||!isWhite(S.opts.bg)
+    ?[{x:L.ox,y:L.oy,w:L.w,h:L.h}]:[mainImageRect(L)];
+  if(!L.cropBox&&S.src.kind!=='blank'&&(S.opts.pad>0||S.opts.frameW>0||!isWhite(S.opts.bg))) r.push(mainImageRect(L));
   for(const it of S.items) r.push({x:it.x,y:it.y,w:it.w,h:it.h});
   return r;
 }
@@ -1232,6 +1277,10 @@ function computeLayout(o,adj=S.adj,crop=S.crop){
   const pw=o.pad*L.w; L.ix=L.ox+pw; L.iy=L.oy+pw; L.iw=L.w-2*pw; L.ih=L.iw/a;
   if(crop){
     Object.assign(L,{ox:0,oy:0,w:L.areaW,h:L.areaH},coverBounds(L,o,a,adj));
+  }else if(S.src.kind!=='blank'){
+    const width=L.iw*(adj.stretchX||1),height=L.ih*(adj.stretchY||1);
+    L.ix+=(L.iw-width)/2; L.iy+=(L.ih-height)/2;
+    L.iw=width; L.ih=height;
   }
   makeTiles(L,o);
   return L;
@@ -1310,6 +1359,7 @@ function update(){
   $('#quickGrid').textContent=`張數：${used}`;
   $('#stSheets').innerHTML=`${used} 張 ${o.paper}（${L.land?'橫向':'直向'}，${L.cols} 欄 × ${L.rows} 列）`+(S.only?`　<span class="warn">只印 ${used} 張</span>`:'')+(o.puzzle?'　<span class="warn">拼圖遊戲模式</span>':'');
   $('#stSize').textContent=`成品 ${fmtCm(L.w)} × ${fmtCm(L.h)} 公分`;
+  $('#assemblyLegend').hidden=!(o.assembly&&!o.puzzle&&S.view==='sheets');
   $('#stMargin').textContent=`四周白邊 ${L.m} mm｜重疊 ${L.ov} mm`;
   const s=S.src, odd=S.rot%2===1;
   if(s.kind==='image'){ const dpi=Math.round((odd?s.pxH:s.pxW)/(L.iw/25.4));
@@ -1342,6 +1392,95 @@ function drawContent(cx,L,o,pxmm){
     else cx.drawImage(textPreview(it,Math.min(6,Math.max(1,pxmm))),it.x,it.y,it.w,it.h);
   }
 }
+function mainImageRect(L){
+  return {x:L.ix,y:L.iy,w:L.iw,h:L.ih};
+}
+const imageHandles=$('#imageHandles');
+const imageControls=[
+  [-1,-1,'左上','nwse'],[0,-1,'上方','ns'],[1,-1,'右上','nesw'],
+  [-1,0,'左側','ew'],[1,0,'右側','ew'],
+  [-1,1,'左下','nesw'],[0,1,'下方','ns'],[1,1,'右下','nwse']
+].map(([hx,hy,label,cursor])=>{
+  const button=document.createElement('button');
+  button.type='button';
+  button.setAttribute('aria-label',label+'圖片控制點');
+  button.title=hx&&hy?'拖曳等比縮放':'拖曳調整'+(hx?'寬度':'高度');
+  button.style.cursor=cursor+'-resize';
+  imageHandles.appendChild(button);
+  return {button,hx,hy};
+});
+function imageSelection(L){
+  if(S.view!=='poster'||S.pick) return null;
+  const item=selItem();
+  if(item) return item.type==='image'?item:null;
+  return S.sel==='main'&&S.src.kind!=='blank'&&!L.cropBox?mainImageRect(L):null;
+}
+function drawImageHandles(L,k){
+  const rect=imageSelection(L);
+  imageHandles.hidden=!rect;
+  if(!rect) return;
+  const {x,y,w,h}=rect;
+  Object.assign($('#imageFrame').style,{left:x*k+'px',top:y*k+'px',width:w*k+'px',height:h*k+'px'});
+  for(const {button,hx,hy} of imageControls){
+    button.style.left=(x+w*(hx+1)/2)*k+'px';
+    button.style.top=(y+h*(hy+1)/2)*k+'px';
+  }
+}
+function resizeSelectedImage(start,hx,hy,dx,dy){
+  const {item,rect,adj}=start;
+  const {x,y,w,h}=rect;
+  const limit=(value,min,max)=>Math.max(min,Math.min(max,value));
+  const sx=item?1:adj.stretchX||1, sy=item?1:adj.stretchY||1;
+  let fx=1,fy=1;
+  if(hx&&hy){
+    const factor=1+(hx*dx*w+hy*dy*h)/(w*w+h*h);
+    fx=fy=limit(factor,Math.max(0.02/sx,0.02/sy),Math.min(20/sx,20/sy));
+  }else if(hx) fx=limit(1+hx*dx/w,0.02/sx,20/sx);
+  else fy=limit(1+hy*dy/h,0.02/sy,20/sy);
+  const width=w*fx,height=h*fy;
+  const left=hx<0?x+w-width:x, top=hy<0?y+h-height:y;
+  if(item){
+    if(!item._base) item._base=w;
+    Object.assign(item,{x:left,y:top,w:width,h:height});
+  }else {
+    S.adj={...adj,stretchX:sx*fx,stretchY:sy*fy,
+      dx:adj.dx+left-x+(width-w)/2,dy:adj.dy+top-y+(height-h)/2};
+  }
+  update();
+}
+for(const {button,hx,hy} of imageControls){
+  let drag;
+  function startSelection(){
+    const rect=imageSelection(S.layout);
+    if(!rect) return null;
+    return {item:selItem(),rect:{...rect},adj:{...S.adj}};
+  }
+  button.addEventListener('pointerdown',e=>{
+    if(e.button!==0||drag) return;
+    const initial=startSelection();
+    if(!initial) return;
+    button.setPointerCapture(e.pointerId);
+    drag={...initial,id:e.pointerId,x:e.clientX,y:e.clientY,k:S.k,moved:false};
+  });
+  button.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.id) return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.moved){ if(Math.hypot(dx,dy)<2) return; snap(); drag.moved=true; }
+    resizeSelectedImage(drag,hx,hy,dx/drag.k,dy/drag.k);
+  });
+  button.addEventListener('lostpointercapture',()=>{ drag=null; });
+  button.addEventListener('keydown',e=>{
+    const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if(!delta) return;
+    const initial=startSelection();
+    if(!initial) return;
+    e.preventDefault(); e.stopPropagation();
+    const step=e.shiftKey?10:1;
+    snapOnce('image-handle-'+hx+','+hy);
+    resizeSelectedImage(initial,hx,hy,delta[0]*step,delta[1]*step);
+  });
+}
+
 const GAP=14;
 function viewSize(L){ return S.view==='sheets'?[L.cols*L.pw+(L.cols-1)*GAP, L.rows*L.ph+(L.rows-1)*GAP]:[L.areaW,L.areaH]; }
 function draw(){
@@ -1358,6 +1497,7 @@ function draw(){
   const cx=cv.getContext('2d'); cx.setTransform(kk*dpr,0,0,kk*dpr,0,0);
   const lw=1/kk, pxmm=kk*dpr;
   cv.classList.toggle('pick',S.pick);
+  drawImageHandles(L,k);
   const dim=t=>(o.skip&&t.empty)||(S.only&&!S.only.has(t.label));
   if(S.view==='poster'){
     cx.fillStyle='#fff'; cx.shadowColor='rgba(0,0,0,.25)'; cx.shadowBlur=6*lw; cx.fillRect(0,0,L.areaW,L.areaH); cx.shadowColor='transparent';
@@ -1373,7 +1513,7 @@ function draw(){
     }
     // 選取框
     const it=selItem();
-    if(it){ cx.setLineDash([4*lw,3*lw]); cx.strokeStyle='#7a3db8'; cx.lineWidth=1.6*lw; cx.strokeRect(it.x,it.y,it.w,it.h); cx.setLineDash([]);
+    if(it?.type==='text'){ cx.setLineDash([4*lw,3*lw]); cx.strokeStyle='#7a3db8'; cx.lineWidth=1.6*lw; cx.strokeRect(it.x,it.y,it.w,it.h); cx.setLineDash([]);
       const hs=10*lw; cx.fillStyle='#fff'; cx.strokeStyle='#7a3db8'; cx.lineWidth=1.5*lw; cx.fillRect(it.x+it.w-hs/2,it.y+it.h-hs/2,hs,hs); cx.strokeRect(it.x+it.w-hs/2,it.y+it.h-hs/2,hs,hs); }
   }else{
     cx.fillStyle='#e9e9e9'; cx.fillRect(0,0,VW,VH);
@@ -1389,6 +1529,7 @@ function draw(){
       cx.setLineDash([3*lw,3*lw]); cx.strokeStyle='#999'; cx.lineWidth=lw; cx.strokeRect(px+L.m,py+L.m,L.cw,L.ch); cx.setLineDash([]);
       cx.fillStyle='#c81e3c'; cx.font=`bold ${Math.max(3,L.m*0.6)}px sans-serif`; cx.textAlign='left'; cx.textBaseline='middle';
       cx.fillText(t.label,px+L.m,py+L.m/2);
+      if(o.assembly&&!o.puzzle&&!dim(t)) drawAssemblyPreview(cx,L,o,t,px,py);
       if(dim(t)){ cx.fillStyle='rgba(120,120,120,.45)'; cx.fillRect(px,py,L.pw,L.ph); label(cx,(o.skip&&t.empty)?'略過不印':'不印',px+L.pw/2,py+L.ph/2,L.pw*0.1); }
     }
   }
@@ -1420,7 +1561,7 @@ function hitItem(p){ for(let k=S.items.length-1;k>=0;k--){ const it=S.items[k]; 
     if(pts.size===2){ if(!drag0) snap(); const [a,b]=[...pts.values()]; const it=selItem(); pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),k:S.adj.k,it,w:it&&it.w}; drag=null; return; }
     const cur=selItem();
     // 縮放把手
-    if(cur&&S.view==='poster'&&p){ const hs=12/S.k; if(Math.abs(p.x-(cur.x+cur.w))<hs&&Math.abs(p.y-(cur.y+cur.h))<hs){
+    if(cur?.type==='text'&&S.view==='poster'&&p){ const hs=12/S.k; if(Math.abs(p.x-(cur.x+cur.w))<hs&&Math.abs(p.y-(cur.y+cur.h))<hs){
       snap(); drag={mode:'resize',it:cur,x:e.clientX,y:e.clientY,w:cur.w,h:cur.h}; return; } }
     if(e.button===2) return;
     const it=p?hitItem(p):null;
@@ -1509,6 +1650,26 @@ function openCtx(x,y,p,it){
 function closeCtx(){ $('#ctx').classList.remove('show'); }
 document.addEventListener('pointerdown',e=>{ if(!e.target.closest('#ctx')) closeCtx(); },true);
 window.addEventListener('blur',closeCtx); stage.addEventListener('scroll',closeCtx);
+function showSheetView(){
+  if(S.view!=='sheets') toggleView();
+}
+function assemblyEdges(L,o,t){
+  const neighbor=(col,row)=>{
+    if(col<0||col>=L.cols||row<0||row>=L.rows) return false;
+    return !o.skip||!L.tiles[row*L.cols+col].empty;
+  };
+  return {left:neighbor(t.i-1,t.j),top:neighbor(t.i,t.j-1),
+    right:L.ov>0&&neighbor(t.i+1,t.j),bottom:L.ov>0&&neighbor(t.i,t.j+1)};
+}
+function drawAssemblyPreview(cx,L,o,t,x,y){
+  const edges=assemblyEdges(L,o,t), {m,cw,ch,ov}=L;
+  cx.fillStyle='#d46a32a0';
+  if(edges.left) cx.fillRect(x,y,m,L.ph);
+  if(edges.top) cx.fillRect(x+m,y,cw+m,m);
+  cx.fillStyle='#1c76b76e';
+  if(edges.right) cx.fillRect(x+m+cw-ov,y+m,ov,ch);
+  if(edges.bottom) cx.fillRect(x+m,y+m+ch-ov,cw-(edges.right?ov:0),ov);
+}
 function toggleView(){ S.view=S.view==='poster'?'sheets':'poster'; $$('[data-view]').forEach(x=>x.classList.toggle('on',x.dataset.view===S.view)); S.zoom=1; update(); }
 function isMac(){ return /Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent); }
 
@@ -1683,6 +1844,13 @@ async function printerMargin(){
   showPrinter(p); sel.onchange=()=>showPrinter(list.find(x=>x.name===sel.value));
 }
 function showPrinter(p){
+  if(![p.pw,p.ph,p.ax,p.ay,p.aw,p.ah].every(Number.isFinite)||p.pw<=0||p.ph<=0||p.aw<=0||p.ah<=0){
+    msg('印表機沒有回報可用的紙張與可列印範圍。可用「邊界測試頁」測量。','info');
+    return;
+  }
+  const dims=[p.pw*0.254,p.ph*0.254].sort((a,b)=>a-b);
+  const paper=Object.keys(PAPERS).find(key=>PAPERS[key].every((dimension,i)=>Math.abs(dimension-dims[i])<2));
+
   const mm=v=>Math.round(v*0.254*10)/10;
   const L=mm(p.ax), T=mm(p.ay), R=mm(p.pw-p.ax-p.aw), B=mm(p.ph-p.ay-p.ah);
   const mx=Math.max(L,T,R,B), sug=Math.max(3,Math.ceil(mx+1.5));
@@ -1694,10 +1862,16 @@ function showPrinter(p){
     </table>
     ${virt?'<p style="color:#b45309">⚠ 這是虛擬印表機（存成 PDF／XPS 之類），邊界是 0，不代表真的印表機。請選實際要印的那台。</p>':''}
     <p>建議白邊設定：<b style="font-size:18px;color:#185abd">${sug} mm</b>（最大值 ${mx} mm 再多留一點）</p>
+    <p>${paper?`會一起套用紙張 ${paper}。`:'驅動程式的紙張尺寸未對應到清單，請確認目前選用的紙張。'} 套用後會在逐張預覽標出剪裁與塗膠。${sug>30?'建議白邊超過目前支援的 30 mm，無法自動套用。':''}</p>
     <p style="color:#666;font-size:13px">驅動程式回報的值有時不準，重要的海報建議再印一張「邊界測試頁」確認。</p>`,
-    [{t:'取消'},{t:`套用 ${sug} mm`,pri:true,fn:()=>{ $('#margin').value=sug;
-      const ps={9:'A4',8:'A3',12:'B4',13:'B5',11:'A5',1:'Letter'}[p.kind]; if(ps) $('#paper').value=ps;
-      update(); msg(`已套用印表機「${esc(p.name)}」的邊界：四周白邊 ${sug} mm。`,'ok'); }}]);
+    sug>30?[{t:'關閉'}]:[{t:'取消'},{t:`套用 ${sug} mm`,pri:true,fn:()=>{
+      $('#margin').value=sug;
+      if(paper) $('#paper').value=paper;
+      $('#optAssembly').checked=true;
+      showSheetView();
+      update();
+      msg(`已套用印表機「${esc(p.name)}」的四周白邊 ${sug} mm。橘色剪白邊，藍色塗膠。`,'ok');
+    }}]);
 }
 async function marginTestPage(){
   const {PDFDocument,rgb,StandardFonts}=PDFLib; const o=readOpts(); const [pw,ph]=PAPERS[o.paper];
@@ -1802,6 +1976,7 @@ async function renderPoster(out,F,tag,summary){
       if(t.j<L.rows-1){ const yy=P(PH-(L.m+L.ch-L.ov)); dl({x:xL,y:yy},{x:xR,y:yy}); }
     }
     page.pushOperators(popGraphicsState());
+    if(o.assembly&&!o.puzzle) drawPdfAssembly(page,F,L,o,t);
     if(o.cut){
       const CW=[null,[0.3,0.5],[0.6,0.9],[1.0,1.4],[1.6,2.2]][o.cutW]||[0.6,0.9], cutCol=o.cutW>=3?rgb(.15,.15,.15):gray;
       page.drawRectangle({x:P(L.m),y:P(L.m),width:P(L.cw),height:P(L.ch),borderColor:cutCol,borderWidth:CW[0],opacity:0,borderOpacity:.85});
@@ -1847,6 +2022,25 @@ async function renderPoster(out,F,tag,summary){
     width:L.w, height:L.h, cropped:!!L.cropBox, clipped:contentOutside(L)
   });
 }
+function drawPdfAssembly(page,F,L,o,t){
+  const {rgb}=PDFLib;
+  const edges=assemblyEdges(L,o,t), {m,cw,ch,ov}=L, P=value=>value*MM;
+  const orange=rgb(0.68,0.27,0.06), blue=rgb(0.07,0.32,0.55);
+  function guideLine(x1,y1,x2,y2,color){
+    const start={x:P(x1),y:P(L.ph-y1)}, end={x:P(x2),y:P(L.ph-y2)};
+    page.drawLine({start,end,thickness:1.7,color:rgb(1,1,1),opacity:0.85});
+    page.drawLine({start,end,thickness:0.65,color,dashArray:[3,2]});
+  }
+  function caption(text,x,y,color){
+    const size=6,width=F.b.widthOfTextAtSize(text,size);
+    page.drawRectangle({x:P(x)-width/2-2,y:P(L.ph-y)-4,width:width+4,height:9,color:rgb(1,1,1),opacity:0.9});
+    page.drawText(text,{x:P(x)-width/2,y:P(L.ph-y)-2,font:F.b,size,color});
+  }
+  if(edges.left){ guideLine(m,m,m,m+ch,orange); caption('CUT LEFT',m+12,m+ch*0.45,orange); }
+  if(edges.top){ guideLine(m,m,m+cw,m,orange); caption('CUT TOP',m+cw*0.5,m+4,orange); }
+  if(edges.right){ guideLine(m+cw-ov,m,m+cw-ov,m+ch,blue); caption('GLUE RIGHT',m+cw-13,m+ch*0.55,blue); }
+  if(edges.bottom){ guideLine(m,m+ch-ov,m+cw,m+ch-ov,blue); caption('GLUE BOTTOM',m+cw*0.5,m+ch-4,blue); }
+}
 async function PDFDocument_load(bytes){ return await PDFLib.PDFDocument.load(bytes,{ignoreEncryption:true}); }
 
 function drawMiniPoster(cx,L,o,x,y,boxW,boxH,dpm,labelFn,fade){
@@ -1885,7 +2079,8 @@ async function addGuidePage(out,L,o,tag){
     '2. 照每張上方的紅色標示排好：字母是「列」（由上往下 A、B、C…），數字是「欄」（由左往右 1、2、3…）。',
     '3. 除了最左邊那一欄，每張都沿裁切線剪掉「左側」白邊；除了最上面那一列，每張都剪掉「上方」白邊。',
     '4. 把剪好的紙疊到左邊（或上面）那一張上，紙緣對齊綠色虛線（白邊上的三角形指著虛線），畫面對準後黏貼。虛線外側那一條就是塗膠水的重疊區。',
-    '5. 全部拼好後，把整張海報外圍的白邊修掉。']) y=wrapText(cx,s,mx,y,pw*dpm-2*mx,6.6*dpm)+2.5*dpm;
+    '5. 全部拼好後，把整張海報外圍的白邊修掉。',
+    ...(o.assembly?['標示：橘色 CUT 是剪白邊，藍色 GLUE 是塗膠。RIGHT／BOTTOM 指該張紙的右側／下方重疊區。']:[])]) y=wrapText(cx,s,mx,y,pw*dpm-2*mx,6.6*dpm)+2.5*dpm;
   cx.fillStyle='#999'; cx.font=`${3.2*dpm}px ${UI_FONT}`;
   cx.fillText(`分割列印小幫手 ${VER}｜${CREDIT}｜免費使用，請勿拿來營利`,mx,ph*dpm-14*dpm);
   const img=await out.embedJpg(await canvasToBytes(cv,'image/jpeg',0.9));
