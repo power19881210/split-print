@@ -52,8 +52,8 @@ Add-Type -AssemblyName System.Drawing
 $def=(New-Object System.Drawing.Printing.PrinterSettings).PrinterName
 $r=@()
 foreach($n in [System.Drawing.Printing.PrinterSettings]::InstalledPrinters){
-  try{ $s=New-Object System.Drawing.Printing.PrinterSettings; $s.PrinterName=$n; $g=$s.DefaultPageSettings; $a=$g.PrintableArea; $z=$g.PaperSize
-    $r+=[pscustomobject]@{name=$n;isDefault=($n -eq $def);paper=$z.PaperName;kind=[int]$z.Kind;pw=$z.Width;ph=$z.Height;ax=$a.X;ay=$a.Y;aw=$a.Width;ah=$a.Height} }catch{}
+  try{ $s=New-Object System.Drawing.Printing.PrinterSettings; $s.PrinterName=$n; $g=$s.DefaultPageSettings; $a=$g.PrintableArea; $z=$g.PaperSize; $bounds=$g.Bounds
+    $r+=[pscustomobject]@{name=$n;isDefault=($n -eq $def);paper=$z.PaperName;kind=[int]$z.Kind;pw=$bounds.Width;ph=$bounds.Height;ax=$a.X;ay=$a.Y;aw=$a.Width;ah=$a.Height} }catch{}
 }
 ConvertTo-Json -InputObject @($r) -Compress`;
   const out=await runPS(ps,60000);
