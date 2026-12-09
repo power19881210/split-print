@@ -416,7 +416,7 @@ body.desk .webonly{display:none!important}
       <label class="ck"><input type="checkbox" id="optRaster">相容模式（PDF 轉成圖片輸出）</label>
     </div><div class="col">
       <label class="ck"><input type="checkbox" id="optAssembly">標示剪裁與塗膠</label>
-      <label class="ck"><input type="checkbox" id="optParallelGlue" checked>平行對位線（白邊）</label>
+      <label class="ck"><input type="checkbox" id="optParallelGlue" checked>平行對位線（重疊區）</label>
       <div class="fld"><span>裁切線粗細</span><select id="cutW"><option value="1">細</option><option value="2" selected>中</option><option value="3">粗</option><option value="4">特粗</option></select></div>
     </div><div class="col">
       <div class="note" style="max-width:150px">印表機印得太淡、剪的時候看不清楚，就選粗一點</div>
@@ -1716,23 +1716,27 @@ function draw(){
       cx.save(); cx.shadowColor='rgba(0,0,0,.3)'; cx.shadowBlur=5*lw; cx.shadowOffsetY=1.5*lw; cx.fillStyle='#fff'; cx.fillRect(px,py,L.pw,L.ph); cx.restore();
       cx.save(); cx.beginPath(); cx.rect(px+L.left,py+L.top,L.cw,L.ch); cx.clip();
       cx.translate(px+L.left-t.x0,py+L.top-t.y0); drawContent(cx,L,o,pxmm); cx.translate(-(px+L.left-t.x0),-(py+L.top-t.y0));
-      if(!o.assembly||o.puzzle){
-        cx.fillStyle='rgba(24,90,189,.16)';
-        if(t.i<L.cols-1) cx.fillRect(px+L.left+L.cw-L.ov,py+L.top,L.ov,L.ch);
-        if(t.j<L.rows-1) cx.fillRect(px+L.left,py+L.top+L.ch-L.ov,L.cw,L.ov);
-      }
       cx.restore();
-      cx.setLineDash([3*lw,3*lw]); cx.strokeStyle='#999'; cx.lineWidth=lw;
-      drawPreviewSeams(cx,L,o,t,px+L.left,py+L.top,L.cw,L.ch); cx.setLineDash([]);
       cx.fillStyle='#c81e3c'; cx.font=`bold ${Math.max(3,L.m*0.6)}px sans-serif`; cx.textAlign='left'; cx.textBaseline='middle';
-      if(o.label){
-        const inset=Math.min(1.7,L.m/2);
-        if(positionOnRight(L,o,t)){
-          cx.save(); cx.translate(px+L.pw-L.right+inset,py+L.ph-L.bottom-1.5);
-          cx.rotate(-Math.PI/2); cx.fillText(t.label,0,0); cx.restore();
-        }else cx.fillText(t.label,px+L.left+1.5,py+L.ph-L.bottom+inset);
+      if(o.label&&!o.puzzle){
+        const side=sheetLabelSide(L,o,t);
+        if(side){
+          const inset=side==='right'||side==='bottom'?-L.ov/2:Math.min(1.7,L[side]/2);
+          cx.save();
+          if(side==='right'){
+            cx.translate(px+L.pw-L.right+inset,py+L.ph-L.bottom-1.5);
+            cx.rotate(-Math.PI/2);
+          }else if(side==='left'){
+            cx.translate(px+L.left-inset,py+L.top+1.5);
+            cx.rotate(Math.PI/2);
+          }else {
+            cx.translate(px+L.left+1.5,py+(side==='top'?L.top-inset:L.ph-L.bottom+inset));
+          }
+          cx.fillText(t.label,0,0);
+          cx.restore();
+        }
       }
-      if(o.assembly&&!o.puzzle&&!dim(t)) drawAssemblyPreview(cx,L,o,t,px,py);
+      if(!dim(t)&&(o.assembly||o.cut||o.mark)) drawAssemblyPreview(cx,L,o,t,px,py);
       if(dim(t)){ cx.fillStyle='rgba(120,120,120,.45)'; cx.fillRect(px,py,L.pw,L.ph); label(cx,(o.skip&&t.empty)?'略過不印':'不印',px+L.pw/2,py+L.ph/2,L.pw*0.1); }
     }
   }
@@ -1883,9 +1887,19 @@ function showAssemblyInstructions(){
     const glue=[edge.right?'右側':'',edge.bottom?'下方':''].filter(Boolean);
     return `<tr><th scope="row">${tile.label}</th><td>${cut.join('、')||'—'}</td><td>${glue.join('、')||'—'}</td></tr>`;
   });
+  const canSetOverlap=!L.ov&&usedTiles().some(tile=>{
+    const edge=sheetNeighbors(L,o,tile);
+    return edge.left||edge.top||edge.right||edge.bottom;
+  });
+  const buttons=[{t:'關閉',pri:!canSetOverlap}];
+  if(canSetOverlap) buttons.push({t:'設為 10 mm 重疊',pri:true,fn:()=>{
+    $('#overlap').value=10;
+    update();
+    queueMicrotask(showAssemblyInstructions);
+  }});
   dialog('各張剪貼位置',`<p>${assemblyPreviewMessage(L,o)}</p>
     ${rows.length?`<table class="keys"><thead><tr><th>紙張</th><th>剪掉白邊</th><th>塗膠的重疊區</th></tr></thead><tbody>${rows.join('')}</tbody></table>`:''}
-    ${L.ov?`<p>在標示的一側，由圖面邊緣往內 ${L.ov} mm 是塗膠區。有藍色短線時，可用最靠內的一條對齊。</p>`:''}`,[{t:'關閉',pri:true}]);
+    ${L.ov?`<p>在標示的一側，由圖面邊緣往內 ${L.ov} mm 是塗膠區。讓下一張紙蓋過重疊區內的標示。</p>`:''}`,buttons);
 }
 function sheetNeighbors(L,o,t){
   const neighbor=(col,row)=>{
@@ -1902,11 +1916,14 @@ function assemblyEdges(L,o,t){
 function drawPreviewSeams(cx,L,o,t,x,y,w,h){
   if(o.skip&&t.empty) return;
   const edges=sheetNeighbors(L,o,t);
+  const inset=Math.max(1,cx.lineWidth);
+  const left=x+(edges.left?0:inset),right=x+w-(edges.right?0:inset);
+  const top=y+(edges.top?0:inset),bottom=y+h-(edges.bottom?0:inset);
   cx.beginPath();
-  if(edges.left){ cx.moveTo(x,y); cx.lineTo(x,y+h); }
-  if(edges.top){ cx.moveTo(x,y); cx.lineTo(x+w,y); }
-  if(edges.right){ cx.moveTo(x+w,y); cx.lineTo(x+w,y+h); }
-  if(edges.bottom){ cx.moveTo(x,y+h); cx.lineTo(x+w,y+h); }
+  if(edges.left){ cx.moveTo(x,top); cx.lineTo(x,bottom); }
+  if(edges.top){ cx.moveTo(left,y); cx.lineTo(right,y); }
+  if(edges.right){ cx.moveTo(x+w,top); cx.lineTo(x+w,bottom); }
+  if(edges.bottom){ cx.moveTo(left,y+h); cx.lineTo(right,y+h); }
   cx.stroke();
 }
 const ASSEMBLY_STYLES={
@@ -1917,7 +1934,7 @@ const ASSEMBLY_LABEL={width:7.4,height:1.9};
 function assemblyMarks(L,o,t){
   const edges=assemblyEdges(L,o,t), {cw,ch,ov}=L;
   const left=L.left,top=L.top,right=L.pw-L.right,bottom=L.ph-L.bottom;
-  const gap=0.25,tick=2.5,inset=1.5;
+  const gap=0.25,inset=1.5;
   const marks={lines:[],labels:[]};
   const line=(kind,x1,y1,x2,y2,dashed=false)=>marks.lines.push({kind,x1,y1,x2,y2,dashed});
   const label=(kind,x,y,vertical=false)=>marks.labels.push({kind,x,y,vertical});
@@ -1929,33 +1946,37 @@ function assemblyMarks(L,o,t){
     line('cut',left+1,top-gap,right-1,top-gap);
     label('cut',left+cw*0.65,top-inset);
   }
-  // Endpoint ticks belong on interior margins only.
-  const fractions=ov>=2?[0,0.5,1]:[0];
+  // Ink is inside the region covered by the next sheet and clear of its edges.
+  const clearance=Math.min(0.6,ov/4), pad=3;
   if(edges.right){
-    for(const fraction of fractions){
-      const x=right-ov+fraction*ov, length=fraction===0?tick:tick*0.58;
-      if(edges.top) line('glue',x,top-length,x,top-gap);
-      if(edges.bottom) line('glue',x,bottom+gap,x,bottom+length);
-    }
-    if(o.parallelGlue) line('glue',right+gap,top+1,right+gap,bottom-1,true);
-    label('glue',right+inset,top+ch*0.55,true);
+    const seam=right-ov+clearance, far=right-clearance;
+    for(const y of [top+pad,bottom-pad]) line('glue',seam,y,far,y);
+    if(o.parallelGlue) line('glue',seam,top+pad,seam,bottom-pad,true);
+    if(ov>=2.5) label('glue',right-ov/2,top+ch*0.55,true);
   }
   if(edges.bottom){
-    for(const fraction of fractions){
-      const y=bottom-ov+fraction*ov, length=fraction===0?tick:tick*0.58;
-      if(edges.left) line('glue',left-length,y,left-gap,y);
-      if(edges.right) line('glue',right+gap,y,right+length,y);
-    }
-    if(o.parallelGlue) line('glue',left+1,bottom+gap,right-1,bottom+gap,true);
-    label('glue',left+cw/2,bottom+inset);
+    const seam=bottom-ov+clearance, far=bottom-clearance;
+    for(const x of [left+pad,right-pad]) line('glue',x,seam,x,far);
+    if(o.parallelGlue) line('glue',left+pad,seam,right-pad,seam,true);
+    if(ov>=2.5) label('glue',left+cw/2,bottom-ov/2);
   }
   return marks;
 }
+function printAssemblyMarks(L,o,t){
+  const marks=assemblyMarks(L,o,t);
+  if(o.assembly&&!o.puzzle) return marks;
+  return {labels:[],lines:marks.lines.filter(mark=>mark.kind==='cut'?o.cut:o.mark)};
+}
+function assemblyLineWidth(mark,o){
+  if(mark.kind==='glue') return 0.14;
+  if(o.assembly&&!o.puzzle) return 0.23;
+  return ([0,0.3,0.6,1,1.6][o.cutW]||0.6)/MM;
+}
 function drawAssemblyPreview(cx,L,o,t,x,y){
-  const {lines,labels}=assemblyMarks(L,o,t);
+  const {lines,labels}=printAssemblyMarks(L,o,t);
   cx.save(); cx.translate(x,y);
   for(const mark of lines){
-    cx.lineWidth=mark.kind==='glue'?0.14:0.23;
+    cx.lineWidth=assemblyLineWidth(mark,o);
     cx.strokeStyle=ASSEMBLY_STYLES[mark.kind].color;
     cx.setLineDash(mark.kind==='cut'||mark.dashed?[1.7,0.9]:[]);
     cx.beginPath(); cx.moveTo(mark.x1,mark.y1); cx.lineTo(mark.x2,mark.y2); cx.stroke();
@@ -1966,6 +1987,10 @@ function drawAssemblyPreview(cx,L,o,t,x,y){
     cx.save(); cx.translate(mark.x,mark.y);
     if(mark.vertical) cx.rotate(-Math.PI/2);
     const style=ASSEMBLY_STYLES[mark.kind];
+    if(mark.kind==='glue'){
+      cx.fillStyle='#fff';
+      cx.fillRect(-ASSEMBLY_LABEL.width/2,-ASSEMBLY_LABEL.height/2,ASSEMBLY_LABEL.width,ASSEMBLY_LABEL.height);
+    }
     cx.fillStyle=style.color; cx.fillText(style.text,0,0);
     cx.restore();
   }
@@ -2290,13 +2315,12 @@ async function renderPoster(out,F,tag,summary){
   let used=usedTiles(); const N=used.length;
   if(o.guide&&!o.puzzle) await addGuidePage(out,L,o,tag);
   if(o.puzzle) used=shuffle(used.slice());
-  const P=v=>v*MM, gray=rgb(.45,.45,.45), teal=rgb(0,.5,.6), red=rgb(.8,.1,.25), PH=L.ph;
+  const P=v=>v*MM, gray=rgb(.45,.45,.45), red=rgb(.8,.1,.25), PH=L.ph;
   const toSheet=(t,x,y,w,h)=>({x:P(L.left+x-t.x0), y:P(PH-(L.top+y-t.y0+h)), w:P(w), h:P(h)});
   const assemblyLabels=o.assembly&&!o.puzzle?await embedAssemblyLabels(out):null;
   const order=[]; let n=0;
   for(const t of used){
     n++; order.push({t,n});
-    const edges=sheetNeighbors(L,o,t);
     const page=out.addPage([P(L.pw),P(L.ph)]);
     page.pushOperators(pushGraphicsState(),rectangle(P(L.left),P(L.bottom),P(L.cw),P(L.ch)),clip(),endPath());
     // 背景／留白
@@ -2317,73 +2341,45 @@ async function renderPoster(out,F,tag,summary){
     if(o.frameW>0){ const fw=o.frameW, r=toSheet(t,L.ox+fw/2,L.oy+fw/2,L.w-fw,L.h-fw);
       page.drawRectangle({x:r.x,y:r.y,width:r.w,height:r.h,borderColor:rgb(...hexRgb(o.frameColor)),borderWidth:P(fw),opacity:0}); }
     S.items.forEach((it,k)=>{ const r=toSheet(t,it.x,it.y,it.w,it.h); page.drawImage(itemEmb[k],{x:r.x,y:r.y,width:r.w,height:r.h}); });
-    if(o.mark&&L.ov>0&&(!o.assembly||o.puzzle)){
-      const yTop=P(PH-L.top), yBot=P(L.bottom), xL=P(L.left), xR=P(L.left+L.cw);
-      const dl=(a,b)=>{ page.drawLine({start:a,end:b,thickness:1.8,color:rgb(1,1,1),opacity:.7}); page.drawLine({start:a,end:b,thickness:0.8,color:teal,dashArray:[4,3]}); };
-      if(edges.right){ const xx=P(L.left+L.cw-L.ov); dl({x:xx,y:yBot+P(1)},{x:xx,y:yTop-P(1)}); }
-      if(edges.bottom){ const yy=P(L.bottom+L.ov); dl({x:xL+P(1),y:yy},{x:xR-P(1),y:yy}); }
-    }
     page.pushOperators(popGraphicsState());
-    if(o.assembly&&!o.puzzle) drawPdfAssembly(page,assemblyLabels,L,o,t);
-    if(o.cut&&(!o.assembly||o.puzzle)){
-      const thickness=[0,0.3,0.6,1,1.6][o.cutW]||0.6;
-      for(const mark of assemblyMarks(L,o,t).lines){
-        if(mark.kind!=='cut') continue;
-        page.drawLine({start:{x:P(mark.x1),y:P(PH-mark.y1)},end:{x:P(mark.x2),y:P(PH-mark.y2)},
-          thickness,color:gray,dashArray:[P(1.7),P(0.9)]});
-      }
-    }
-    if(o.mark&&L.ov>0&&(!o.assembly||o.puzzle)){
-      const sz=Math.min(2.2,L.m*0.35);
-      const tri=(x,y,dir)=>{ const a=P(sz), pts=dir==='down'?[[x,y],[x-a,y+a*1.6],[x+a,y+a*1.6]]:dir==='up'?[[x,y],[x-a,y-a*1.6],[x+a,y-a*1.6]]:dir==='right'?[[x,y],[x-a*1.6,y-a],[x-a*1.6,y+a]]:[[x,y],[x+a*1.6,y-a],[x+a*1.6,y+a]];
-        page.drawSvgPath(`M${pts[0][0]},${-pts[0][1]} L${pts[1][0]},${-pts[1][1]} L${pts[2][0]},${-pts[2][1]} Z`,{x:0,y:0,color:teal}); };
-      const fs=Math.min(7,P(L.m)*0.4);
-      if(edges.right){
-        const xx=P(L.left+L.cw-L.ov);
-        if(edges.top) tri(xx,P(PH-L.top)+P(0.6),'down');
-        if(edges.bottom){
-          tri(xx,P(L.bottom)-P(0.6),'up');
-          if(!o.puzzle) page.drawText(tag+tileLabel(t.i+1,t.j),{x:xx+P(sz)+2,y:P(L.bottom)-fs-1,size:fs,font:F.r,color:teal});
-        }
-      }
-      if(edges.bottom){
-        const yy=P(L.bottom+L.ov);
-        if(edges.left) tri(P(L.left)-P(0.6),yy,'right');
-        if(edges.right){
-          tri(P(L.left+L.cw)+P(0.6),yy,'left');
-          if(!o.puzzle) page.drawText(tag+tileLabel(t.i,t.j+1),{x:P(L.left+L.cw)+1,y:yy-P(sz)-fs-1,size:fs,font:F.r,color:teal});
-        }
-      }
-    }
+    if(o.assembly||o.cut||o.mark) drawPdfAssembly(page,assemblyLabels,L,o,t);
     if(o.puzzle||o.label) drawSheetPosition(page,F,L,o,t,tag,n,N,red,gray);
   }
   if(o.puzzle) await addAnswerPage(out,L,o,order,tag);
   summary?.push({
     sheets:used.length, guide:o.guide&&!o.puzzle, puzzle:o.puzzle, landscape:L.land,
-    width:L.w, height:L.h, cropped:!!L.cropBox, clipped:contentOutside(L)
+    width:L.w, height:L.h, cropped:!!L.cropBox, clipped:contentOutside(L),
+    noOverlap:!L.ov&&used.some(t=>Object.values(sheetNeighbors(L,o,t)).some(Boolean))
   });
 }
-function positionOnRight(L,o,t){
-  const edges=assemblyEdges(L,o,t);
-  return !o.puzzle&&edges.right&&!edges.bottom;
+function sheetLabelSide(L,o,t){
+  if(o.puzzle) return 'bottom';
+  const edges=sheetNeighbors(L,o,t);
+  return (L.ov>=3?['bottom','right','top','left']:['top','left']).find(side=>edges[side]);
 }
 function drawSheetPosition(page,F,L,o,t,tag,n,total,red,gray){
   const P=value=>value*MM;
-  const onRight=positionOnRight(L,o,t);
+  const side=sheetLabelSide(L,o,t);
+  if(!side) return;
+  const vertical=side==='right'||side==='left';
   const {pushGraphicsState,popGraphicsState,concatTransformationMatrix}=PDFLib;
-  if(onRight) page.pushOperators(pushGraphicsState(),concatTransformationMatrix(0,1,-1,0,P(L.pw),0));
-  const start=onRight?L.bottom:L.left, margin=onRight?L.right:L.bottom;
-  const x=P(start+1.5), top=P(margin-0.45), height=P(Math.min(3.15,margin-0.9));
+  if(side==='right') page.pushOperators(pushGraphicsState(),concatTransformationMatrix(0,1,-1,0,P(L.pw-L.right),0));
+  if(side==='left') page.pushOperators(pushGraphicsState(),concatTransformationMatrix(0,-1,1,0,0,P(L.ph)));
+  const start=side==='right'?L.bottom:side==='left'?L.top:L.left;
+  const glued=!o.puzzle&&(side==='bottom'||side==='right');
+  const margin=glued?L.ov:L[side], x=P(start+(glued?5:1.5)), height=P(Math.min(3.15,margin-1.3));
   const font=o.puzzle?F.r:F.b;
   const size=Math.min(o.puzzle?8:10,height/font.heightAtSize(1));
-  const baseline=top-font.heightAtSize(size,{descender:false});
+  const ascent=font.heightAtSize(size,{descender:false});
+  const top=P(margin-(glued?0.65:0.45)+(glued&&side==='bottom'?L.bottom:0));
+  const baseline=side==='top'?P(L.ph-margin+0.45)+font.heightAtSize(size)-ascent:top-ascent;
   const label=o.puzzle?'#'+n:tag+t.label;
   page.drawText(label,{x,y:baseline,size,font,color:o.puzzle?gray:red});
   if(o.puzzle) return;
-  const end=P(start+(onRight?L.ch*0.38:L.cw*0.43));
+  const end=P(start+(vertical?L.ch*0.38:L.cw*0.43));
   const labelEnd=x+F.b.widthOfTextAtSize(label,size);
   const cell=Math.min(height/L.rows,P(23)/L.cols);
-  const hasMap=(onRight||assemblyEdges(L,o,t).bottom)&&cell>=P(0.33)&&end-labelEnd>P(23);
+  const hasMap=glued&&cell>=P(0.33)&&end-labelEnd>P(23);
   const mapWidth=hasMap?cell*L.cols:0;
   const infoStart=labelEnd+P(1.5);
   const room=end-infoStart-mapWidth-(hasMap?P(2):0);
@@ -2402,7 +2398,7 @@ function drawSheetPosition(page,F,L,o,t,tag,n,total,red,gray){
         color:i===t.i&&j===t.j?red:rgb(.93,.93,.93),borderColor:gray,borderWidth:0.2});
     }
   }
-  if(onRight) page.pushOperators(popGraphicsState());
+  if(vertical) page.pushOperators(popGraphicsState());
 }
 async function embedAssemblyLabels(out){
   if(out.__cache.has('assemblyLabels')) return out.__cache.get('assemblyLabels');
@@ -2410,6 +2406,7 @@ async function embedAssemblyLabels(out){
   const density=30, {width,height}=ASSEMBLY_LABEL;
   for(const [key,style] of Object.entries(ASSEMBLY_STYLES)){
     const canvas=newCanvas(width*density,height*density), cx=canvas.getContext('2d');
+    if(key==='glue'){ cx.fillStyle='#fff'; cx.fillRect(0,0,canvas.width,canvas.height); }
     cx.fillStyle=style.color;
     cx.font=`bold ${1.85*density}px ${UI_FONT}`;
     cx.textAlign='center'; cx.textBaseline='middle';
@@ -2421,10 +2418,10 @@ async function embedAssemblyLabels(out){
 }
 function drawPdfAssembly(page,images,L,o,t){
   const {rgb,degrees}=PDFLib;
-  const {lines,labels}=assemblyMarks(L,o,t), P=value=>value*MM;
+  const {lines,labels}=printAssemblyMarks(L,o,t), P=value=>value*MM;
   for(const mark of lines){
     page.drawLine({start:{x:P(mark.x1),y:P(L.ph-mark.y1)},end:{x:P(mark.x2),y:P(L.ph-mark.y2)},
-      thickness:P(mark.kind==='glue'?0.14:0.23),color:rgb(...ASSEMBLY_STYLES[mark.kind].rgb),dashArray:mark.kind==='cut'||mark.dashed?[P(1.7),P(0.9)]:undefined});
+      thickness:P(assemblyLineWidth(mark,o)),color:rgb(...ASSEMBLY_STYLES[mark.kind].rgb),dashArray:mark.kind==='cut'||mark.dashed?[P(1.7),P(0.9)]:undefined});
   }
   const {width,height}=ASSEMBLY_LABEL;
   for(const mark of labels){
@@ -2468,11 +2465,11 @@ async function addGuidePage(out,L,o,tag){
   cx.fillStyle='#185abd'; cx.font=`bold ${5.4*dpm}px ${UI_FONT}`; cx.fillText('步驟',mx,y); y+=9*dpm;
   cx.fillStyle='#333'; cx.font=`${4.3*dpm}px ${UI_FONT}`;
   for(const s of ['1. 列印時選「實際大小」或「100%」，不要選「縮放至適合頁面」。',
-    '2. 照每張下方或右側白邊的紅色標示排好：字母是「列」（由上往下 A、B、C…），數字是「欄」（由左往右 1、2、3…）。',
+    '2. 照每張接縫旁的紅色標示排好：字母是「列」（由上往下 A、B、C…），數字是「欄」（由左往右 1、2、3…）。',
     '3. 除了最左邊那一欄，每張都沿裁切線剪掉「左側」白邊；除了最上面那一列，每張都剪掉「上方」白邊。',
     '4. 把剪好的紙疊到左邊（或上面）那一張上，紙緣對齊重疊記號，畫面對準後黏貼。記號到圖面邊緣之間就是塗膠的重疊區。',
     '5. 外圍白邊可保留，拼貼時只需剪掉有剪裁標示的接縫。',
-    ...(o.assembly?['橘色虛線旁寫「要剪掉」，指出要剪的白邊。右、下白邊的「要塗膠」指相鄰重疊區，若內側白邊有藍色短線，可用最靠內的一條對齊。外圍白邊不印對位線。']:[])]) y=wrapText(cx,s,mx,y,pw*dpm-2*mx,6.6*dpm)+2.5*dpm;
+    ...(o.assembly?['橘色虛線旁寫「要剪掉」，指出要剪的白邊。右、下方重疊區的「要塗膠」和藍色參考線，拼好後會被下一張紙蓋住。外圍白邊不印標記。']:[])]) y=wrapText(cx,s,mx,y,pw*dpm-2*mx,6.6*dpm)+2.5*dpm;
   cx.fillStyle='#999'; cx.font=`${3.2*dpm}px ${UI_FONT}`;
   cx.fillText(`分割列印小幫手 ${VER}｜${CREDIT}｜免費使用，請勿拿來營利`,mx,ph*dpm-14*dpm);
   const img=await out.embedJpg(await canvasToBytes(cv,'image/jpeg',0.9));
@@ -2491,7 +2488,7 @@ async function addAnswerPage(out,L,o,order,tag){
   y=drawMiniPoster(cx,L,o,mx,y,pw*dpm-2*mx,Math.min(ph*dpm*0.5,(pw*dpm-2*mx)*L.areaH/L.areaW),dpm,
     t=>({text:pos.has(t.label)?'#'+pos.get(t.label):'—',gray:!pos.has(t.label)}),0.55)+10*dpm;
   cx.textAlign='left'; cx.textBaseline='top'; cx.fillStyle='#333'; cx.font=`${4.3*dpm}px ${UI_FONT}`;
-  for(const s of ['玩法建議：把打亂的紙發給各組，請學生觀察畫面的線條、顏色，找出相鄰的紙，對齊綠色虛線拼起來。',
+  for(const s of ['玩法建議：把打亂的紙發給各組，請學生觀察畫面的線條、顏色，找出相鄰的紙，利用重疊區的藍色對位線拼起來。',
     '提示：每張紙右邊、下面的綠色虛線，代表會有另一張紙疊上來。']) y=wrapText(cx,s,mx,y,pw*dpm-2*mx,6.6*dpm)+2.5*dpm;
   const img=await out.embedJpg(await canvasToBytes(cv,'image/jpeg',0.9));
   out.addPage([pw*MM,ph*MM]).drawImage(img,{x:0,y:0,width:pw*MM,height:ph*MM});
@@ -2551,6 +2548,7 @@ function confirmOutput(summary,paper,action){
         <dt>PDF 頁數</dt><dd><strong>共 ${total} 頁</strong><br>${counts.join('＋')}</dd>
         <dt>成品尺寸</dt><dd>${sizes.size===1?[...sizes][0]:'依原始 PDF 各頁比例而異'}</dd>
       </dl>
+      ${summary.some(page=>page.noOverlap)?'<p class="warn">重疊為 0 mm，這次沒有塗膠區。要黏貼重疊區，請返回調整重疊寬度。</p>':''}
       ${summary.some(page=>page.cropped)?'<p>已套用裁切滿版，會依預覽裁切主圖。</p>':''}
       ${summary.some(page=>page.clipped)?'<p class="warn">有內容超出可印範圍，超出的部分會被裁掉。可返回調整排版。</p>':''}
       <p>列印時請選「實際大小」或「100%」。</p>`,
@@ -2612,9 +2610,9 @@ async function printPdf(){
 function howto(){
   dialog('怎麼拼貼？',`<ol style="padding-left:20px;margin:0">
     <li>列印時選「<b>實際大小</b>」或「<b>100%</b>」。</li>
-    <li>每張下方或右側白邊紅字是位置：<b>字母是「列」</b>（由上往下 A、B、C…），<b>數字是「欄」</b>（由左往右 1、2、3…），先排好。</li>
+    <li>每張接縫旁的紅字是位置：<b>字母是「列」</b>（由上往下 A、B、C…），<b>數字是「欄」</b>（由左往右 1、2、3…），先排好。</li>
     <li>除了最左邊那一欄，每張剪掉<b>左側白邊</b>；除了最上面那一列，每張剪掉<b>上方白邊</b>。</li>
-    <li>剪好的那張疊到左邊（或上面）那張上，紙緣對齊<b>綠色虛線</b>，畫面對準後黏貼。虛線外側就是塗膠水的重疊區。</li>
+    <li>剪好的那張疊到左邊（或上面）那張上，紙緣對齊<b>重疊區的藍色對位短線</b>，畫面對準後黏貼。從最靠內的短線到圖面邊緣是塗膠區。</li>
     <li>外圍白邊可保留，拼貼時只剪有剪裁標示的接縫。</li></ol>`);
 }
 

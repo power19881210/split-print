@@ -292,7 +292,7 @@ footer{text-align:center;color:var(--sub);font-size:14px;padding:10px 20px 34px;
     <img class="shot" src="guide/margin_help.jpg" alt="要留多少邊說明">
   </div>
   <h3>怎麼知道我的印表機要留多少？</h3>
-  <p>按預覽下方的「剪裁與塗膠」會立即跳出各張剪貼位置，並開啟逐張預覽。清單會列出每張紙要剪哪一側、在哪一側的重疊區塗膠。橘色「要剪掉」和虛線位於左側或上方白邊，藍色「要塗膠」和對位短線位於紙張白邊，指出右側或下方的重疊區。有鄰接紙張的內側白邊會畫細線，依序標出重疊區的起點、中點和圖面邊緣。海報最外圈的白邊保留乾淨。勾選「平行對位線（白邊）」時，右側或下方的塗膠側會多一道平行於圖面邊緣的藍色細虛線。預覽與匯出 PDF 都把這些標示放在白邊。重疊為 0 mm 時沒有塗膠區。</p>
+  <p>按預覽下方的「剪裁與塗膠」即可查看每張紙的剪貼位置。橘色虛線與「要剪掉」印在會剪除的白邊。藍色「要塗膠」和細對位線印在會被下一張紙蓋住的重疊區，外圈白邊保持乾淨。可勾選「平行對位線（重疊區）」加印平行細虛線。重疊為 0 mm 時沒有塗膠區，可從剪貼清單直接設成 10 mm。</p>
   <p>套用測得的邊界後，程式會依紙張方向分別計算上、下、左、右，讓圖面更接近印表機的可印邊緣。設有剪裁、對位或位置資訊時，白邊會另外保留標示空間。更換紙張或方向時請重新量測，手改「四周白邊」可切回統一留白。</p>
   <p><b>網頁版／手機：</b>在「版面配置 → 印表機邊界」（手機也可從底部「設定」開啟），印出邊界測試頁後填入四邊的測量值，套用建議白邊與拼貼標示。</p>
   <p><b>方法一：抓印表機邊界（Windows 版）</b><br>「版面配置 → 邊界 → 抓印表機邊界」，選要用的印表機，程式會顯示上下左右印不到多少 mm，並建議一個數值，按「套用」即可。（選到「Microsoft Print to PDF」這類虛擬印表機時邊界是 0，請選真正的印表機。）</p>
@@ -314,7 +314,7 @@ footer{text-align:center;color:var(--sub);font-size:14px;padding:10px 20px 34px;
       <tr><th>選項</th><th>印出來的樣子</th></tr>
       <tr><td>裁切線</td><td>只在需要與其他紙張拼接的左側或上方印出裁切線。旁邊的「<b>裁切線粗細</b>」可選細／中／粗／特粗；印表機印得淡、剪的時候看不清楚就選粗一點</td></tr>
       <tr><td>對位記號與重疊虛線</td><td>綠色虛線標出重疊區；白邊上的綠色三角形指著虛線，旁邊寫下一張的位置</td></tr>
-      <tr><td>位置標示＋小地圖</td><td>每張下方或右側白邊紅字 A1、B2…，旁邊小方格地圖標出這張在整張海報的位置</td></tr>
+      <tr><td>位置標示＋小地圖</td><td>每張接縫旁的紅字 A1、B2…，旁邊小方格地圖標出這張在整張海報的位置</td></tr>
       <tr><td>拼貼說明頁</td><td>第一頁印出整張海報的配置圖和拼貼步驟。<b>每次匯出、另存 PDF 或列印時都會先詢問</b>；之後在這裡打勾或取消。（拼圖遊戲模式不會印說明頁）</td></tr>
       <tr><td>略過空白頁</td><td>完全沒有圖案的紙就不印，省紙</td></tr>
       <tr><td>相容模式</td><td>PDF 輸出內容怪怪的時候再勾，會改用圖片方式輸出</td></tr>
@@ -339,7 +339,7 @@ footer{text-align:center;color:var(--sub);font-size:14px;padding:10px 20px 34px;
   <img class="shot" src="guide/only.jpg" alt="只印部分">
   <div class="two">
     <div><img class="shot" src="guide/pdf_guide.jpg" alt="拼貼說明頁"><p class="cap">第一頁：拼貼說明</p></div>
-    <div><img class="shot" src="guide/pdf_sheet.jpg" alt="分割頁"><p class="cap">分割頁示意：新版的位置標示與小地圖會優先印在塗膠側的白邊</p></div>
+    <div><img class="shot" src="guide/pdf_sheet.jpg" alt="分割頁"><p class="cap">分割頁示意：位置標示優先印在塗膠側白邊，末張則使用內側接縫</p></div>
   </div>
 </section>
 
@@ -361,7 +361,7 @@ footer{text-align:center;color:var(--sub);font-size:14px;padding:10px 20px 34px;
 
 <section id="s11">
   <h2><span class="no">15</span>剪貼拼成海報</h2>
-  <p>每張紙下方或右側白邊的紅字是位置：<b>字母是「列」</b>（由上往下 A、B、C…），<b>數字是「欄」</b>（由左往右 1、2、3…）。</p>
+  <p>每張紙接縫旁的紅字是位置：<b>字母是「列」</b>（由上往下 A、B、C…），<b>數字是「欄」</b>（由左往右 1、2、3…）。</p>
   <div class="grid-demo"><span>A1</span><span>A2</span><span>A3</span><span>B1</span><span>B2</span><span>B3</span></div>
   <ol class="big">
     <li><b>排好</b>：照 A1、A2、A3…把紙排在桌上。</li>
