@@ -87,7 +87,18 @@ button,select,input,textarea{font:inherit}
 .resize-hint .hint-link{font-weight:bold;text-decoration:underline;text-underline-offset:2px}
 .resize-hint .hint-close{min-width:32px;border-radius:4px}
 .resize-hint button:hover{background:#dce7f8}
-#stage{flex:1;overflow:auto;position:relative;padding:28px;display:flex}
+.preview-workspace{display:flex;flex:1;min-height:0;min-width:0}
+.preview-tabs{display:flex;flex-direction:column;flex:none;gap:7px;padding:12px 7px;background:#e9eef5;border-right:1px solid #c9d4e2;overflow:auto}
+.preview-tabs button{--tab-ink:#225794;--tab-tint:#e0edff;display:grid;justify-items:center;align-content:center;gap:4px;min-width:59px;min-height:57px;padding:5px 4px;border:1px solid #c6d3e3;border-radius:6px 13px 13px 6px;background:#fff;color:#22364d;box-shadow:0 1px 2px #243c5412;font-family:inherit;font-weight:600;font-size:11px;line-height:1.2;cursor:pointer}
+.preview-tabs button[data-act="gridPicker"]{--tab-ink:#08666c;--tab-tint:#daf2ef}
+.preview-tabs button[data-act="previewSheets"]{--tab-ink:#894811;--tab-tint:#fff0dd}
+.preview-tabs button[data-act="previewEdit"]{--tab-ink:#62468d;--tab-tint:#f0e7fc}
+.preview-tabs button:hover,.preview-tabs button:active{border-color:var(--tab-ink);background:var(--tab-tint)}
+.preview-tabs button:focus-visible{outline:2px solid var(--tab-ink);outline-offset:1px}
+.preview-tabs button:disabled{--tab-ink:#657489;--tab-tint:#e6ebf2;color:#657489;background:#f4f6f9;border-color:#d1dbe7;box-shadow:none;cursor:default}
+.preview-tabs svg{box-sizing:border-box;width:26px;height:26px;padding:4px;border-radius:7px;background:var(--tab-tint);color:var(--tab-ink);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:760px){.preview-tabs{padding-inline:4px}.preview-tabs button{min-width:53px}}
+#stage{min-width:0;flex:1;overflow:auto;position:relative;padding:28px;display:flex}
 #stage.drag{outline:3px dashed var(--blue);outline-offset:-10px;background:#e1e8f3}
 #cvWrap{margin:auto;position:relative}
 #imageHandles{position:absolute;inset:0;pointer-events:none}
@@ -169,6 +180,14 @@ body.desk .webonly{display:none!important}
 #ctx .k{margin-left:auto;color:#888;font-size:12px;padding-left:18px}
 #ctx hr{border:0;border-top:1px solid #e5e5e5;margin:4px 0}
 #ctx .hd{padding:4px 14px;color:#888;font-size:11.5px}
+.print-setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,.8fr);gap:16px;align-items:start}
+.print-setup label[hidden]{display:none}
+.print-setup label{display:grid;gap:3px;margin-bottom:9px}
+.print-setup select,.print-setup input{width:100%;min-width:0}
+.print-setup figure{margin:0;text-align:center}
+.print-setup figcaption{margin-top:8px;font-size:12px}
+#setupMap{display:grid;gap:2px;max-width:180px;max-height:175px;margin:auto}
+#setupMap span{display:grid;place-items:center;background:#e2edfc;border:1px solid #87a9d8;font-size:10px;min-width:0;overflow:hidden}
 .keys{border-collapse:collapse;width:100%;font-size:13.5px}
 .keys td{border-bottom:1px solid #eee;padding:4px 6px;vertical-align:top}
 .keys td:first-child{white-space:nowrap;width:42%}
@@ -419,6 +438,7 @@ body.desk .webonly{display:none!important}
       <label class="ck"><input type="checkbox" id="optParallelGlue" checked>平行對位線（重疊區）</label>
       <div class="fld"><span>裁切線粗細</span><select id="cutW"><option value="1">細</option><option value="2" selected>中</option><option value="3">粗</option><option value="4">特粗</option></select></div>
     </div><div class="col">
+      <label class="ck"><input type="checkbox" id="optBackGlue">背面接縫貼合</label>
       <div class="note" style="max-width:150px">印表機印得太淡、剪的時候看不清楚，就選粗一點</div>
     </div></div><div class="gname">拼貼輔助</div></div>
     <div class="grp"><div class="gbody"><div class="col">
@@ -480,6 +500,13 @@ body.desk .webonly{display:none!important}
   <button type="button" class="hint-close" data-act="dismissResizeHint" aria-label="關閉圖片調整提醒">✕</button>
 </div>
 
+<div class="preview-workspace">
+  <div class="preview-tabs" role="group" aria-label="預覽左側快選">
+    <button type="button" data-act="quickPrintSetup"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>快速設定</button>
+    <button type="button" data-act="gridPicker"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/></svg>張數快選</button>
+    <button type="button" class="need" data-act="previewSheets" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8 8 12 12M8 16 20 4"/></svg>剪貼位置</button>
+    <button type="button" id="sidePreviewEdit" data-act="previewEdit" title="調整大小與變形" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 16h8V8m-5 0h5v5m0-5-8 8"/></svg>調整圖片</button>
+  </div>
 <div id="stage">
   <div id="empty">
     <div style="font-size:16px;color:#333">把大圖拆成多張紙，印出來拼成海報</div>
@@ -491,7 +518,10 @@ body.desk .webonly{display:none!important}
   <div id="cvWrap" class="hide"><canvas id="cv"></canvas><div id="imageHandles" hidden><div id="imageFrame"></div></div></div>
 </div>
 
+</div>
+
 <div class="status">
+  <button type="button" class="image-adjust" data-act="quickPrintSetup">快速設定</button>
   <button type="button" id="previewSheets" class="image-adjust" data-act="previewSheets" hidden>剪裁與塗膠</button>
   <button type="button" id="previewEdit" class="image-adjust" data-act="previewEdit" hidden>調整大小與變形</button>
   <span id="stSheets">尚未開啟檔案</span>
@@ -651,7 +681,7 @@ function loadImgEl(url){ return new Promise((ok,no)=>{ const im=new Image(); im.
 function newCanvas(w,h){ const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w)); c.height=Math.max(1,Math.round(h)); return c; }
 
 // ---------- 記住設定 ----------
-const SAVE_IDS=['paper','margin','overlap','mode','cols','gc','gr','tw','optCut','optMark','optAssembly','optParallelGlue','optLabel','optGuide','optSkip','optRaster','lineW','cutW'];
+const SAVE_IDS=['paper','margin','overlap','mode','cols','gc','gr','tw','optCut','optMark','optAssembly','optParallelGlue','optBackGlue','optLabel','optGuide','optSkip','optRaster','lineW','cutW'];
 const LS_KEY='splitprint.settings.v1';
 const PRINT_DEFAULTS_KEY='splitprint.printDefaults.v1';
 const PRINT_DEFAULT_FIELDS=SAVE_IDS.filter(id=>id!=='optGuide'&&id!=='lineW');
@@ -713,7 +743,7 @@ function loadPrintDefaults(){
 }
 function resetSettings(){
   try{ localStorage.removeItem(LS_KEY); localStorage.removeItem(PRINT_DEFAULTS_KEY); }catch(e){}
-  const def={paper:'A4',margin:8,overlap:10,mode:'cols',cols:2,gc:2,gr:2,tw:100,optCut:true,optMark:true,optAssembly:false,optParallelGlue:true,optLabel:true,optGuide:true,optSkip:true,optRaster:false,lineW:'2',cutW:'2'};
+  const def={paper:'A4',margin:8,overlap:10,mode:'cols',cols:2,gc:2,gr:2,tw:100,optCut:true,optMark:true,optAssembly:false,optParallelGlue:true,optBackGlue:false,optLabel:true,optGuide:true,optSkip:true,optRaster:false,lineW:'2',cutW:'2'};
   for(const id in def){ const e=$('#'+id); if(e.type==='checkbox') e.checked=def[id]; else e.value=def[id]; }
   S.printEdges=null;
   S.orient='auto'; $$('[data-or]').forEach(x=>x.classList.toggle('on',x.dataset.or==='auto'));
@@ -755,6 +785,7 @@ function select(id){
 function refreshButtons(){
   const has=!!S.src, it=selItem();
   $$('.need').forEach(b=>b.disabled=!has);
+  if(!has) $('#sidePreviewEdit').disabled=true;
   $$('.need-crop').forEach(b=>b.disabled=!has||S.src.kind==='blank');
   $$('.need-image').forEach(b=>b.disabled=it?.type!=='image');
   $$('[data-act=saveProject]').forEach(b=>b.disabled=!has);
@@ -773,6 +804,7 @@ const ACT={
   previewEdit:()=>editImageInPreview(),
   dismissResizeHint:()=>{ S.resizeHint=false; update(); },
   previewSheets:()=>openAssemblyPreview(),
+  quickPrintSetup:()=>openQuickPrintSetup(),
   gridPicker:()=>gridPicker(),
   replaceImage:()=>$('#replaceImg').click(),
   open:()=>{ closeBack(); $('#file').click(); },
@@ -800,7 +832,7 @@ $$('[data-fx]').forEach(b=>b.onclick=()=>{ if(b.disabled) return; snap(); S.fx=b
 function syncModeRows(){ const m=$('#mode').value;
   $('#rowCols').classList.toggle('hide',m!=='cols'); $('#rowGrid').classList.toggle('hide',m!=='grid'); $('#rowWidth').classList.toggle('hide',m!=='width'); }
 $('#mode').addEventListener('change',()=>{ syncModeRows(); resetAdj(); update(); });
-['#cutW','#paper','#overlap','#cols','#gc','#gr','#tw','#optCut','#optMark','#optAssembly','#optParallelGlue','#optLabel','#optGuide','#optSkip','#optRaster','#optPuzzle','#pad','#bgColor','#frameW','#frameColor'].forEach(id=>{ $(id).addEventListener('input',update); $(id).addEventListener('change',update); });
+['#cutW','#paper','#overlap','#cols','#gc','#gr','#tw','#optCut','#optMark','#optAssembly','#optParallelGlue','#optBackGlue','#optLabel','#optGuide','#optSkip','#optRaster','#optPuzzle','#pad','#bgColor','#frameW','#frameColor'].forEach(id=>{ $(id).addEventListener('input',update); $(id).addEventListener('change',update); });
 for(const event of ['input','change']) $('#margin').addEventListener(event,()=>{
   S.printEdges=null;
   update();
@@ -1374,7 +1406,7 @@ function readOpts(){
   return { paper:$('#paper').value, orient:S.orient, mode:$('#mode').value,
     cols:Math.round(num('#cols',2,1,40)), gc:Math.round(num('#gc',2,1,40)), gr:Math.round(num('#gr',2,1,40)), tw:num('#tw',100,5,3000)*10,
     margin:num('#margin',8,3,30), printEdges:S.printEdges, overlap:num('#overlap',10,0,50),
-    cut:$('#optCut').checked, mark:$('#optMark').checked, assembly:$('#optAssembly').checked, parallelGlue:$('#optParallelGlue').checked, label:$('#optLabel').checked,
+    cut:$('#optCut').checked, mark:$('#optMark').checked, assembly:$('#optAssembly').checked, parallelGlue:$('#optParallelGlue').checked, backGlue:$('#optBackGlue').checked, label:$('#optLabel').checked,
     guide:$('#optGuide').checked, cutW:+$('#cutW').value||2, skip:$('#optSkip').checked, raster:$('#optRaster').checked, puzzle:$('#optPuzzle').checked,
     pad:num('#pad',0,0,20)/100, bg:$('#bgColor').value, frameW:num('#frameW',0,0,50), frameColor:$('#frameColor').value };
 }
@@ -1582,6 +1614,7 @@ function updatePreviewEdit(){
   const button=$('#previewEdit');
   const canEdit=S.src.kind!=='blank'||S.items.some(item=>item.type==='image');
   button.hidden=!canEdit;
+  $('#sidePreviewEdit').disabled=!canEdit;
   const marksButton=$('#previewSheets');
   marksButton.hidden=false;
   marksButton.textContent=S.opts.assembly&&S.view==='sheets'&&!S.opts.puzzle?'各張剪貼位置':'剪裁與塗膠';
@@ -1860,6 +1893,75 @@ window.addEventListener('blur',closeCtx); stage.addEventListener('scroll',closeC
 function showSheetView(){
   if(S.view!=='sheets') toggleView();
 }
+function openQuickPrintSetup(){
+  const overlap=num('#overlap',10,0,50);
+  const defaultGlue=overlap===0?'butt':$('#optBackGlue').checked?'back':'overlap';
+  dialog('快速設定',`
+    <div class="print-setup"><div>
+    <p><label>紙張 <select id="setupPaper"></select></label></p>
+    <p><label>張數／排法 <select id="setupGrid"></select></label></p>
+    <p><label>貼合方式 <select id="setupGlue">
+      <option value="overlap">重疊處塗膠與對齊</option>
+      <option value="butt">0 mm 對接，從背面貼</option>
+      <option value="back">保留重疊，從背面貼</option>
+    </select></label></p>
+    <label>白邊（mm）<input id="setupMargin" type="number" min="3" max="30" value="${num('#margin',8,3,30)}"></label>
+    <label id="setupOverlapRow">重疊（mm）<input id="setupOverlap" type="number" min="2.5" max="50" step="0.5" value="${Math.max(2.5,overlap||10)}"></label>
+    </div><figure><div id="setupMap" aria-hidden="true"></div><figcaption id="setupSummary" aria-live="polite"></figcaption></figure></div>
+    <p id="setupHint"></p>`,
+    [{t:'取消'},{t:'套用設定',pri:true,fn:()=>{
+      const glue=$('#setupGlue').value;
+      $('#paper').value=$('#setupPaper').value;
+      $('#overlap').value=glue==='butt'?0:num('#setupOverlap',10,2.5,50);
+      $('#margin').value=num('#setupMargin',8,3,30);
+      $('#optBackGlue').checked=glue!=='overlap';
+      $('#optAssembly').checked=true;
+      const grid=$('#setupGrid').value;
+      if(grid) applyGrid(...grid.split('x').map(Number));
+      else update();
+      if(S.src&&!S.opts.puzzle) showSheetView();
+    }}]);
+  const paper=$('#setupPaper'), grid=$('#setupGrid'), glue=$('#setupGlue');
+  copyOptions($('#quickPaper'),paper);
+  paper.value=$('#paper').value;
+  copyOptions($('#sheetPreset'),grid);
+  grid.options[0].textContent='保留目前排法';
+  for(const [cols,rows] of [[2,4],[4,2],[3,6],[6,3],[5,5],[4,8],[8,4]]){
+    grid.add(new Option(`${cols*rows} 張（${cols}×${rows}）`,`${cols}x${rows}`));
+  }
+  [...grid.options].slice(1).sort((a,b)=>parseInt(a.textContent)-parseInt(b.textContent)).forEach(option=>grid.append(option));
+  glue.value=defaultGlue;
+  const updateHint=()=>{
+    const options=readOpts();
+    options.paper=paper.value;
+    options.margin=num('#setupMargin',8,3,30);
+    options.overlap=glue.value==='butt'?0:num('#setupOverlap',10,2.5,50);
+    options.assembly=true;
+    $('#setupOverlapRow').hidden=glue.value==='butt';
+    if(grid.value){
+      options.mode='grid';
+      [options.gc,options.gr]=grid.value.split('x').map(Number);
+    }
+    const layout=S.src?computeLayout(options,grid.value?{k:1,dx:0,dy:0}:S.adj):null;
+    const cols=layout?.cols||(options.mode==='grid'?options.gc:1);
+    const rows=layout?.rows||(options.mode==='grid'?options.gr:1);
+    const [pw,ph]=PAPERS[options.paper];
+    const ratio=layout?layout.areaW/layout.areaH:pw*cols/(ph*rows);
+    const map=$('#setupMap');
+    map.style.width=`${Math.min(180,175*ratio)}px`;
+    map.style.aspectRatio=ratio;
+    map.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
+    map.style.gridTemplateRows=`repeat(${rows},minmax(0,1fr))`;
+    map.innerHTML=Array.from({length:cols*rows},(_,n)=>`<span>${cols*rows<=32?tileLabel(n%cols,Math.floor(n/cols)):''}</span>`).join('');
+    $('#setupSummary').textContent=`${cols*rows} 張｜${cols} 欄 × ${rows} 列`+(layout?`｜${fmtCm(layout.w)} × ${fmtCm(layout.h)} 公分`:'');
+
+    $('#setupHint').textContent=glue.value==='overlap'
+      ?`使用 ${options.overlap} mm 重疊。下一張會蓋住塗膠標示。`
+      :'輸出時另附接紙，剪下後沿中央虛線對準海報背面的接縫。';
+  };
+  for(const field of [paper,grid,glue,$('#setupMargin'),$('#setupOverlap')]) field.addEventListener('input',updateHint);
+  updateHint();
+}
 function openAssemblyPreview(){
   if(S.opts.puzzle){
     dialog('剪裁與塗膠','<p>拼圖遊戲會隱藏位置提示。可到「拼貼」關閉拼圖遊戲，再顯示剪裁與塗膠。</p>',[{t:'關閉',pri:true}]);
@@ -1870,36 +1972,38 @@ function openAssemblyPreview(){
   else update();
   showAssemblyInstructions();
 }
+function usesBackGlue(L,o){ return !L.ov||o.backGlue; }
 function assemblyPreviewMessage(L,o){
-  const edges=usedTiles().map(tile=>assemblyEdges(L,o,tile));
-  const cut=edges.some(edge=>edge.left||edge.top);
-  const glue=edges.some(edge=>edge.right||edge.bottom);
-  if(!cut&&!glue) return '目前選印的紙張沒有需要與相鄰紙張拼貼的邊。';
-  if(!L.ov) return '橘色虛線是剪裁位置。重疊為 0 mm，沒有塗膠區。';
-  if(cut&&glue) return '橘色虛線剪白邊，藍色短線對齊塗膠區。';
-  return cut?'橘色虛線是這次選印紙張的剪裁位置。':'藍色短線用來對齊這次選印紙張的塗膠區。';
+  const hasSeam=usedTiles().some(tile=>Object.values(sheetNeighbors(L,o,tile)).some(Boolean));
+  if(!hasSeam) return '目前選印的紙張沒有需要與相鄰紙張拼貼的邊。';
+  if(usesBackGlue(L,o)) return '沿內側接縫剪掉有標示的白邊並對齊紙張。輸出最後會附接紙，請在接紙標示「要塗膠」的兩側塗膠，再跨接縫貼在背面。';
+  return '橘色細實線剪白邊，藍色短線對齊塗膠區。';
 }
 function showAssemblyInstructions(){
-  const L=S.layout,o=S.opts;
+  const L=S.layout,o=S.opts,back=usesBackGlue(L,o);
   const rows=usedTiles().map(tile=>{
-    const edge=assemblyEdges(L,o,tile);
-    const cut=[edge.left?'左側':'',edge.top?'上方':''].filter(Boolean);
-    const glue=[edge.right?'右側':'',edge.bottom?'下方':''].filter(Boolean);
-    return `<tr><th scope="row">${tile.label}</th><td>${cut.join('、')||'—'}</td><td>${glue.join('、')||'—'}</td></tr>`;
-  });
-  const canSetOverlap=!L.ov&&usedTiles().some(tile=>{
     const edge=sheetNeighbors(L,o,tile);
-    return edge.left||edge.top||edge.right||edge.bottom;
+    const cut=[edge.left?'左側':'',edge.top?'上方':'',!L.ov&&edge.right?'右側':'',!L.ov&&edge.bottom?'下方':''].filter(Boolean);
+    const sides=[edge.right?'右側':'',edge.bottom?'下方':''].filter(Boolean);
+    const join=[edge.right?`右接 ${tileLabel(tile.i+1,tile.j)}`:'',edge.bottom?`下接 ${tileLabel(tile.i,tile.j+1)}`:''].filter(Boolean);
+    const glue=sides.length?(back?'背面':'')+sides.join('、')+(back?'接縫的接紙':'重疊區'):'—';
+    return `<tr><th scope="row">${tile.label}</th><td>${cut.join('、')||'—'}</td><td>${join.join('、')||'—'}</td><td>${glue}</td></tr>`;
   });
-  const buttons=[{t:'關閉',pri:!canSetOverlap}];
-  if(canSetOverlap) buttons.push({t:'設為 10 mm 重疊',pri:true,fn:()=>{
+  const buttons=[{t:'關閉',pri:true}];
+  if(L.ov) buttons.unshift({t:back?'改用重疊處塗膠':'改用背面貼合',fn:()=>{
+    $('#optBackGlue').checked=!back;
+    update();
+    queueMicrotask(showAssemblyInstructions);
+  }});
+  else if(rows.length>1) buttons.unshift({t:'設為 10 mm 重疊',fn:()=>{
     $('#overlap').value=10;
+    $('#optBackGlue').checked=false;
     update();
     queueMicrotask(showAssemblyInstructions);
   }});
   dialog('各張剪貼位置',`<p>${assemblyPreviewMessage(L,o)}</p>
-    ${rows.length?`<table class="keys"><thead><tr><th>紙張</th><th>剪掉白邊</th><th>塗膠的重疊區</th></tr></thead><tbody>${rows.join('')}</tbody></table>`:''}
-    ${L.ov?`<p>在標示的一側，由圖面邊緣往內 ${L.ov} mm 是塗膠區。讓下一張紙蓋過重疊區內的標示。</p>`:''}`,buttons);
+    ${rows.length?`<table class="keys"><thead><tr><th>紙張</th><th>剪掉</th><th>貼合位置</th><th>塗膠位置</th></tr></thead><tbody>${rows.join('')}</tbody></table>`:''}
+    ${back?'':`<p>由圖面邊緣往內 ${L.ov} mm 是塗膠區，讓下一張蓋過標示。</p>`}`,buttons);
 }
 function sheetNeighbors(L,o,t){
   const neighbor=(col,row)=>{
@@ -1934,7 +2038,7 @@ const ASSEMBLY_LABEL={width:7.4,height:1.9};
 function assemblyMarks(L,o,t){
   const edges=assemblyEdges(L,o,t), {cw,ch,ov}=L;
   const left=L.left,top=L.top,right=L.pw-L.right,bottom=L.ph-L.bottom;
-  const gap=0.25,inset=1.5;
+  const gap=0.25,inset=1.5,back=usesBackGlue(L,o);
   const marks={lines:[],labels:[]};
   const line=(kind,x1,y1,x2,y2,dashed=false)=>marks.lines.push({kind,x1,y1,x2,y2,dashed});
   const label=(kind,x,y,vertical=false)=>marks.labels.push({kind,x,y,vertical});
@@ -1946,19 +2050,28 @@ function assemblyMarks(L,o,t){
     line('cut',left+1,top-gap,right-1,top-gap);
     label('cut',left+cw*0.65,top-inset);
   }
+  const neighbors=sheetNeighbors(L,o,t);
+  if(!ov&&o.assembly&&!o.puzzle&&neighbors.right){
+    line('cut',right+gap,top+1,right+gap,bottom-1);
+    label('cut',right+inset,top+ch*0.45,true);
+  }
+  if(!ov&&o.assembly&&!o.puzzle&&neighbors.bottom){
+    line('cut',left+1,bottom+gap,right-1,bottom+gap);
+    label('cut',left+cw*0.65,bottom+inset);
+  }
   // Ink is inside the region covered by the next sheet and clear of its edges.
   const clearance=Math.min(0.6,ov/4), pad=3;
   if(edges.right){
     const seam=right-ov+clearance, far=right-clearance;
     for(const y of [top+pad,bottom-pad]) line('glue',seam,y,far,y);
     if(o.parallelGlue) line('glue',seam,top+pad,seam,bottom-pad,true);
-    if(ov>=2.5) label('glue',right-ov/2,top+ch*0.55,true);
+    if(!back&&ov>=2.5) label('glue',right-ov/2,top+ch*0.55,true);
   }
   if(edges.bottom){
     const seam=bottom-ov+clearance, far=bottom-clearance;
     for(const x of [left+pad,right-pad]) line('glue',x,seam,x,far);
     if(o.parallelGlue) line('glue',left+pad,seam,right-pad,seam,true);
-    if(ov>=2.5) label('glue',left+cw/2,bottom-ov/2);
+    if(!back&&ov>=2.5) label('glue',left+cw/2,bottom-ov/2);
   }
   return marks;
 }
@@ -1978,7 +2091,7 @@ function drawAssemblyPreview(cx,L,o,t,x,y){
   for(const mark of lines){
     cx.lineWidth=assemblyLineWidth(mark,o);
     cx.strokeStyle=ASSEMBLY_STYLES[mark.kind].color;
-    cx.setLineDash(mark.kind==='cut'||mark.dashed?[1.7,0.9]:[]);
+    cx.setLineDash(mark.dashed?[1.7,0.9]:[]);
     cx.beginPath(); cx.moveTo(mark.x1,mark.y1); cx.lineTo(mark.x2,mark.y2); cx.stroke();
   }
   cx.font=`bold 1.85px ${UI_FONT}`;
@@ -2346,16 +2459,18 @@ async function renderPoster(out,F,tag,summary){
     if(o.puzzle||o.label) drawSheetPosition(page,F,L,o,t,tag,n,N,red,gray);
   }
   if(o.puzzle) await addAnswerPage(out,L,o,order,tag);
+  const strips=o.assembly&&!o.puzzle&&usesBackGlue(L,o)?await addGlueStrips(out,L,o,used,tag):0;
   summary?.push({
     sheets:used.length, guide:o.guide&&!o.puzzle, puzzle:o.puzzle, landscape:L.land,
     width:L.w, height:L.h, cropped:!!L.cropBox, clipped:contentOutside(L),
-    noOverlap:!L.ov&&used.some(t=>Object.values(sheetNeighbors(L,o,t)).some(Boolean))
+    strips
   });
 }
 function sheetLabelSide(L,o,t){
   if(o.puzzle) return 'bottom';
   const edges=sheetNeighbors(L,o,t);
-  return (L.ov>=3?['bottom','right','top','left']:['top','left']).find(side=>edges[side]);
+  if(o.assembly&&usesBackGlue(L,o)&&(edges.right||edges.bottom)) return;
+  return (L.ov>=3&&!usesBackGlue(L,o)?['bottom','right','top','left']:['top','left']).find(side=>edges[side]);
 }
 function drawSheetPosition(page,F,L,o,t,tag,n,total,red,gray){
   const P=value=>value*MM;
@@ -2421,7 +2536,7 @@ function drawPdfAssembly(page,images,L,o,t){
   const {lines,labels}=printAssemblyMarks(L,o,t), P=value=>value*MM;
   for(const mark of lines){
     page.drawLine({start:{x:P(mark.x1),y:P(L.ph-mark.y1)},end:{x:P(mark.x2),y:P(L.ph-mark.y2)},
-      thickness:P(assemblyLineWidth(mark,o)),color:rgb(...ASSEMBLY_STYLES[mark.kind].rgb),dashArray:mark.kind==='cut'||mark.dashed?[P(1.7),P(0.9)]:undefined});
+      thickness:P(assemblyLineWidth(mark,o)),color:rgb(...ASSEMBLY_STYLES[mark.kind].rgb),dashArray:mark.dashed?[P(1.7),P(0.9)]:undefined});
   }
   const {width,height}=ASSEMBLY_LABEL;
   for(const mark of labels){
@@ -2447,6 +2562,40 @@ function drawMiniPoster(cx,L,o,x,y,boxW,boxH,dpm,labelFn,fade){
   cx.restore();
   return y+L.areaH*k;
 }
+async function addGlueStrips(out,L,o,tiles,tag){
+  const seams=tiles.flatMap(t=>{
+    const edges=sheetNeighbors(L,o,t);
+    const list=[];
+    if(edges.right) list.push(`${tag+t.label} 右 ↔ ${tag+tileLabel(t.i+1,t.j)} 左`);
+    if(edges.bottom) list.push(`${tag+t.label} 下 ↔ ${tag+tileLabel(t.i,t.j+1)} 上`);
+    return list;
+  });
+  const dpm=6, x=16, y=34, pitch=30, width=L.pw-2*x;
+  const perPage=Math.floor((L.ph-y-16)/pitch);
+  for(let offset=0;offset<seams.length;offset+=perPage){
+    const cv=newCanvas(L.pw*dpm,L.ph*dpm), cx=cv.getContext('2d');
+    cx.scale(dpm,dpm);
+    cx.fillStyle='#fff'; cx.fillRect(0,0,L.pw,L.ph);
+    cx.fillStyle='#185abd'; cx.font=`bold 6px ${UI_FONT}`; cx.fillText('背面接紙',x,19);
+    cx.fillStyle='#333'; cx.font=`3.4px ${UI_FONT}`;
+    cx.fillText('沿外框剪下，兩側塗膠，中央虛線對準海報背面接縫。',x,27);
+    seams.slice(offset,offset+perPage).forEach((seam,index)=>{
+      const top=y+index*pitch;
+      cx.textAlign='center';
+      cx.fillStyle='#333'; cx.fillText(seam,x+width/2,top);
+      cx.fillStyle='#edf4fc'; cx.fillRect(x,top+2,width,20);
+      cx.strokeStyle='#333'; cx.lineWidth=0.2; cx.strokeRect(x,top+2,width,20);
+      cx.beginPath(); cx.setLineDash([2,1]);
+      cx.moveTo(x,top+12); cx.lineTo(x+width,top+12); cx.stroke(); cx.setLineDash([]);
+      cx.fillStyle='#12528c';
+      cx.fillText('要塗膠',x+width/2,top+9);
+      cx.fillText('要塗膠',x+width/2,top+19);
+    });
+    const img=await out.embedPng(await canvasToBytes(cv,'image/png'));
+    out.addPage([L.pw*MM,L.ph*MM]).drawImage(img,{x:0,y:0,width:L.pw*MM,height:L.ph*MM});
+  }
+  return Math.ceil(seams.length/perPage);
+}
 async function addGuidePage(out,L,o,tag){
   const [pw,ph]=PAPERS[o.paper], dpm=6, cv=newCanvas(pw*dpm,ph*dpm), cx=cv.getContext('2d');
   cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height);
@@ -2466,10 +2615,10 @@ async function addGuidePage(out,L,o,tag){
   cx.fillStyle='#333'; cx.font=`${4.3*dpm}px ${UI_FONT}`;
   for(const s of ['1. 列印時選「實際大小」或「100%」，不要選「縮放至適合頁面」。',
     '2. 照每張接縫旁的紅色標示排好：字母是「列」（由上往下 A、B、C…），數字是「欄」（由左往右 1、2、3…）。',
-    '3. 除了最左邊那一欄，每張都沿裁切線剪掉「左側」白邊；除了最上面那一列，每張都剪掉「上方」白邊。',
-    '4. 把剪好的紙疊到左邊（或上面）那一張上，紙緣對齊重疊記號，畫面對準後黏貼。記號到圖面邊緣之間就是塗膠的重疊區。',
+    !L.ov&&o.assembly?'3. 沿「要剪掉」標示剪掉接縫兩側白邊，海報外圈白邊保留。':'3. 除了最左邊那一欄，每張都沿裁切線剪掉「左側」白邊；除了最上面那一列，每張都剪掉「上方」白邊。',
+    usesBackGlue(L,o)?'4. 把相鄰紙張對齊，翻到背面，用塗膠的接紙跨接縫貼住兩張紙。':'4. 把剪好的紙疊到左邊（或上面）那一張上，紙緣對齊重疊記號，畫面對準後黏貼。記號到圖面邊緣之間就是塗膠的重疊區。',
     '5. 外圍白邊可保留，拼貼時只需剪掉有剪裁標示的接縫。',
-    ...(o.assembly?['橘色虛線旁寫「要剪掉」，指出要剪的白邊。右、下方重疊區的「要塗膠」和藍色參考線，拼好後會被下一張紙蓋住。外圍白邊不印標記。']:[])]) y=wrapText(cx,s,mx,y,pw*dpm-2*mx,6.6*dpm)+2.5*dpm;
+    ...(o.assembly?[usesBackGlue(L,o)?'輸出附有標示紙張編號與塗膠區的接紙。接紙中央細線對準海報背面的接縫。':'橘色細實線旁寫「要剪掉」。重疊區的「要塗膠」和藍色線會被下一張紙蓋住。']:[])]) y=wrapText(cx,s,mx,y,pw*dpm-2*mx,6.6*dpm)+2.5*dpm;
   cx.fillStyle='#999'; cx.font=`${3.2*dpm}px ${UI_FONT}`;
   cx.fillText(`分割列印小幫手 ${VER}｜${CREDIT}｜免費使用，請勿拿來營利`,mx,ph*dpm-14*dpm);
   const img=await out.embedJpg(await canvasToBytes(cv,'image/jpeg',0.9));
@@ -2535,12 +2684,14 @@ function confirmOutput(summary,paper,action){
   const sheets=summary.reduce((total,page)=>total+page.sheets,0);
   const guides=summary.filter(page=>page.guide).length;
   const answers=summary.filter(page=>page.puzzle).length;
-  const total=sheets+guides+answers;
+  const strips=summary.reduce((total,page)=>total+(page.strips||0),0);
+  const total=sheets+guides+answers+strips;
   const directions=new Set(summary.map(page=>page.landscape?'橫向':'直向'));
   const sizes=new Set(summary.map(page=>`${fmtCm(page.width)} × ${fmtCm(page.height)} 公分`));
   const counts=[`海報 ${sheets} 張`];
   if(guides) counts.push(`拼貼說明 ${guides} 頁`);
   if(answers) counts.push(`拼圖答案 ${answers} 頁`);
+  if(strips) counts.push(`背面接紙 ${strips} 頁`);
   return new Promise(resolve=>{
     dialog('列印前確認',`
       <dl class="output-summary">
@@ -2548,7 +2699,7 @@ function confirmOutput(summary,paper,action){
         <dt>PDF 頁數</dt><dd><strong>共 ${total} 頁</strong><br>${counts.join('＋')}</dd>
         <dt>成品尺寸</dt><dd>${sizes.size===1?[...sizes][0]:'依原始 PDF 各頁比例而異'}</dd>
       </dl>
-      ${summary.some(page=>page.noOverlap)?'<p class="warn">重疊為 0 mm，這次沒有塗膠區。要黏貼重疊區，請返回調整重疊寬度。</p>':''}
+      ${strips?'<p>沿接紙外框剪下，在標有「要塗膠」的兩側塗膠，再沿中央線對準海報背面的接縫。</p>':''}
       ${summary.some(page=>page.cropped)?'<p>已套用裁切滿版，會依預覽裁切主圖。</p>':''}
       ${summary.some(page=>page.clipped)?'<p class="warn">有內容超出可印範圍，超出的部分會被裁掉。可返回調整排版。</p>':''}
       <p>列印時請選「實際大小」或「100%」。</p>`,
