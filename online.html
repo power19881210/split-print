@@ -1977,7 +1977,7 @@ function assemblyPreviewMessage(L,o){
   const hasSeam=usedTiles().some(tile=>Object.values(sheetNeighbors(L,o,tile)).some(Boolean));
   if(!hasSeam) return '目前選印的紙張沒有需要與相鄰紙張拼貼的邊。';
   if(usesBackGlue(L,o)) return '沿內側接縫剪掉有標示的白邊並對齊紙張。輸出最後會附接紙，請在接紙標示「要塗膠」的兩側塗膠，再跨接縫貼在背面。';
-  return '橘色虛線剪白邊，藍色短線對齊塗膠區。';
+  return '橘色細實線剪白邊，藍色短線對齊塗膠區。';
 }
 function showAssemblyInstructions(){
   const L=S.layout,o=S.opts,back=usesBackGlue(L,o);
@@ -2091,7 +2091,7 @@ function drawAssemblyPreview(cx,L,o,t,x,y){
   for(const mark of lines){
     cx.lineWidth=assemblyLineWidth(mark,o);
     cx.strokeStyle=ASSEMBLY_STYLES[mark.kind].color;
-    cx.setLineDash(mark.kind==='cut'||mark.dashed?[1.7,0.9]:[]);
+    cx.setLineDash(mark.dashed?[1.7,0.9]:[]);
     cx.beginPath(); cx.moveTo(mark.x1,mark.y1); cx.lineTo(mark.x2,mark.y2); cx.stroke();
   }
   cx.font=`bold 1.85px ${UI_FONT}`;
@@ -2536,7 +2536,7 @@ function drawPdfAssembly(page,images,L,o,t){
   const {lines,labels}=printAssemblyMarks(L,o,t), P=value=>value*MM;
   for(const mark of lines){
     page.drawLine({start:{x:P(mark.x1),y:P(L.ph-mark.y1)},end:{x:P(mark.x2),y:P(L.ph-mark.y2)},
-      thickness:P(assemblyLineWidth(mark,o)),color:rgb(...ASSEMBLY_STYLES[mark.kind].rgb),dashArray:mark.kind==='cut'||mark.dashed?[P(1.7),P(0.9)]:undefined});
+      thickness:P(assemblyLineWidth(mark,o)),color:rgb(...ASSEMBLY_STYLES[mark.kind].rgb),dashArray:mark.dashed?[P(1.7),P(0.9)]:undefined});
   }
   const {width,height}=ASSEMBLY_LABEL;
   for(const mark of labels){
@@ -2618,7 +2618,7 @@ async function addGuidePage(out,L,o,tag){
     !L.ov&&o.assembly?'3. 沿「要剪掉」標示剪掉接縫兩側白邊，海報外圈白邊保留。':'3. 除了最左邊那一欄，每張都沿裁切線剪掉「左側」白邊；除了最上面那一列，每張都剪掉「上方」白邊。',
     usesBackGlue(L,o)?'4. 把相鄰紙張對齊，翻到背面，用塗膠的接紙跨接縫貼住兩張紙。':'4. 把剪好的紙疊到左邊（或上面）那一張上，紙緣對齊重疊記號，畫面對準後黏貼。記號到圖面邊緣之間就是塗膠的重疊區。',
     '5. 外圍白邊可保留，拼貼時只需剪掉有剪裁標示的接縫。',
-    ...(o.assembly?[usesBackGlue(L,o)?'輸出附有標示紙張編號與塗膠區的接紙。接紙中央細線對準海報背面的接縫。':'橘色虛線旁寫「要剪掉」。重疊區的「要塗膠」和藍色線會被下一張紙蓋住。']:[])]) y=wrapText(cx,s,mx,y,pw*dpm-2*mx,6.6*dpm)+2.5*dpm;
+    ...(o.assembly?[usesBackGlue(L,o)?'輸出附有標示紙張編號與塗膠區的接紙。接紙中央細線對準海報背面的接縫。':'橘色細實線旁寫「要剪掉」。重疊區的「要塗膠」和藍色線會被下一張紙蓋住。']:[])]) y=wrapText(cx,s,mx,y,pw*dpm-2*mx,6.6*dpm)+2.5*dpm;
   cx.fillStyle='#999'; cx.font=`${3.2*dpm}px ${UI_FONT}`;
   cx.fillText(`分割列印小幫手 ${VER}｜${CREDIT}｜免費使用，請勿拿來營利`,mx,ph*dpm-14*dpm);
   const img=await out.embedJpg(await canvasToBytes(cv,'image/jpeg',0.9));
