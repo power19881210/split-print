@@ -232,265 +232,125 @@ body.desk .webonly{display:none!important}
   #back .bc{padding:18px}
   #dlg .frm{grid-template-columns:1fr}
 }
+/* ===== v1.8 版面：上方工具列＋左側步驟面板＋中間預覽 ===== */
+.topbar{display:flex;align-items:center;gap:2px;padding:5px 10px;background:#fff;border-bottom:1px solid var(--line);flex:none;min-height:48px}
+.tb{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 11px;border:1px solid transparent;border-radius:6px;background:none;color:var(--ink);font-size:13.5px;cursor:pointer;white-space:nowrap}
+.tb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tb[data-act=more] svg{fill:currentColor;stroke:none}
+.tb:hover:not(:disabled){background:var(--hover)}
+.tb:focus-visible,.pbtn:focus-visible,.step-hd:focus-visible,.seg button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.tb:disabled{opacity:.4;cursor:default}
+.tb.icon-only{padding:0 8px}
+.tb.icon-only span{display:none}
+.tb-pri{background:var(--blue);color:#fff;font-weight:600;padding:0 14px}
+.tb-pri:hover:not(:disabled){background:var(--blue2)}
+.tb-sep{width:1px;height:24px;background:var(--line);margin:0 6px;flex:none}
+.tb-fill{flex:1}
+.seg{display:inline-flex;border:1px solid #c4ccd8;border-radius:7px;overflow:hidden;background:#fff;flex:none}
+.seg button{border:0;background:none;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;color:#333;white-space:nowrap}
+.seg button+button{border-left:1px solid #c4ccd8}
+.seg button:hover:not(:disabled):not(.on){background:var(--hover)}
+.seg button.on{background:var(--blue);color:#fff}
+.seg button:disabled{opacity:.45;cursor:default}
+.view-seg .sh{display:none}
+.workspace{flex:1;display:flex;min-height:0;min-width:0}
+.panel{width:336px;flex:none;overflow-y:auto;background:#f4f6f9;border-right:1px solid var(--line)}
+.step{border-bottom:1px solid var(--line);background:#fff}
+.step-hd{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:0;background:none;cursor:pointer;text-align:left;font:inherit;font-size:14.5px;color:var(--ink)}
+.step-hd:hover{background:#f3f6fb}
+.step-hd .no{width:24px;height:24px;border-radius:50%;background:#e4ecf8;color:var(--blue);font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.step.open .step-hd .no{background:var(--blue);color:#fff}
+.step-hd .st{font-weight:700;white-space:nowrap}
+.step-hd .sum{margin-left:auto;color:var(--sub);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.chev{width:8px;height:8px;border-right:2px solid #8a94a3;border-bottom:2px solid #8a94a3;transform:rotate(45deg);margin:0 3px 4px 4px;flex:none;transition:transform .15s}
+.step.open .chev{transform:rotate(-135deg);margin-bottom:-3px}
+.step-bd{display:none;padding:2px 14px 16px}
+.step.open .step-bd{display:grid;gap:10px}
+.prow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;min-width:0}
+.prow>label:first-child,.prow>.pl{width:68px;flex:none;color:#4a5361;font-weight:normal}
+.pl{font-size:13px;color:#4a5361;font-weight:600}
+.prow select{flex:1;min-width:0}
+.prow select,.prow input[type=number],.prow input[type=text]{height:34px;border:1px solid #c4ccd8;border-radius:6px;background:#fff;padding:0 8px;font:inherit;font-size:14px;color:var(--ink)}
+.prow input[type=number]{width:74px}
+.prow input[type=text]{flex:1;min-width:0}
+.prow input[type=color]{width:38px;height:32px;padding:2px;border:1px solid #c4ccd8;border-radius:6px;background:#fff;cursor:pointer}
+.prow :is(select,input):focus{outline:2px solid #9fbbe6;outline-offset:0;border-color:var(--blue)}
+.unit{color:var(--sub);font-size:13px}
+.pchk.sub,.prow.sub{margin-left:25px}
+.prow.sub>label:first-child{width:auto}
+.pbtns{display:flex;flex-wrap:wrap;gap:6px}
+.pbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:5px 11px;border:1px solid #c4ccd8;border-radius:6px;background:#fff;color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer;line-height:1.25}
+.pbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pbtn .bn{width:18px;height:18px}
+.pbtn:hover:not(:disabled){background:var(--hover);border-color:#9fbbe6}
+.pbtn:disabled{opacity:.4;cursor:default}
+.pbtn.on{background:var(--on);border-color:#9fbbe6}
+.pbtn.wide{flex:1 1 100%}
+.pbtn.sq{width:34px;padding:0;flex:none}
+.pbtn.accent{border-color:#9fbbe6;background:#eef4fd;color:var(--blue2);font-weight:600;justify-content:flex-start;text-align:left}
+.pbtn.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700;min-height:42px;font-size:15px}
+.pbtn.primary:hover:not(:disabled){background:var(--blue2)}
+.pbtns.out .pbtn:not(.wide){flex:1}
+.iconrow{display:flex;gap:5px;flex-wrap:wrap;align-items:center;flex:1;min-width:0}
+.fxseg button{padding:6px 9px}
+.minimap{display:grid;gap:6px;width:100%;padding:8px;border:1px solid #c4ccd8;border-radius:8px;background:#eef1f5;cursor:pointer;font:inherit;text-align:left}
+.minimap:hover{border-color:var(--blue);background:#e6eef9}
+.minimap canvas{display:block;width:100%;height:auto;max-height:190px;object-fit:contain;border-radius:4px}
+.mm-cap{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--blue2)}
+.mm-cap svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;flex:none}
+.pgroup{display:grid;gap:8px;padding:10px 11px;background:#f6f8fb;border:1px solid #e3e8ef;border-radius:8px}
+.pgroup[hidden]{display:none}
+.pchk{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer;line-height:1.35}
+.pchk input{width:17px;height:17px;margin:0;accent-color:var(--blue);flex:none}
+.pchk.inline{display:inline-flex}
+.pnote{font-size:12px;color:var(--sub);line-height:1.5}
+details.more>summary{cursor:pointer;color:var(--blue2);font-size:13px;padding:2px 0;list-style-position:inside}
+details.more[open]{display:grid;gap:10px}
+#stage{flex:1;min-width:0;min-height:0}
+@media(max-width:760px){
+  .topbar{padding:4px 6px;gap:0;overflow-x:auto;scrollbar-width:none}
+  .topbar::-webkit-scrollbar{display:none}
+  .tb{padding:0 8px;height:40px}
+  .tb:not(.tb-pri) span{display:none}
+  .tb-pri{padding:0 10px}
+  .topbar [data-act=saveProject],.topbar [data-act=print],.topbar .tb-sep:first-of-type{display:none}
+  .tb{padding:0 7px}
+  .tb-sep{margin:0 2px}
+  .view-seg button{padding:7px 9px;font-size:12.5px}
+  .view-seg .lg{display:none}.view-seg .sh{display:inline}
+  .workspace{flex-direction:column}
+  .panel{order:2;width:auto;max-height:46dvh;border-right:0;border-top:1px solid var(--line);box-shadow:0 -3px 10px rgba(0,0,0,.07)}
+  #stage{order:1}
+  .step-hd{padding:11px 12px}
+  .step-hd .sum{max-width:45vw}
+  .prow select,.prow input[type=number],.prow input[type=text]{height:40px;font-size:16px}
+  .pbtn{min-height:40px}
+  .pbtn.sq{width:40px}
+}
 </style>
 </head>
 <body>
 <div class="titlebar">
   <img class="logo" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAPhUlEQVR4XuVbDXBc1XX+7n3v7Z92V5Il2ZIxDBDAmExLMcbUGIPtmELlQOJmTKmZzHSmnU7/khmaaQuZBFdQ0pmMawi0sXFaWig2xGYmMMGQYmNZNr/CNjhMHFsWdo0FktHvrlar1b737u2c83ZXayHtn6LIab+ZZ12/d/fec84959xzz71XoFSs32ngmgYBrFRoEarUn/1asVFLYL/EsV6NXXe7pfQtilYixnetV4DQubq3tppzFgRDYW0bQAxAddFmZgZe3wlhuQNdo0m0rXLG+9EC63fJYoIoIIDzG2i6t22xFvpOaNwMrS7TUNXQMGeGsTIh4AjIGIQ8DYE3hBY/7d5+6xFuZbIBzMMUAtAiO+Lz7nl9tTDNBwT0GmGGoLULKAdakxWMK8XsQkAICUgTQhjQThIaYq9W+nvndqxs9Wgb56mwADZulGhpUQvW7wy6vrmbYVh/DiGh7RH6nQMIQa1DUIMXELQgqjSgaVRMYVUBWkG59taAqe878/SqVJa3AgLYKIEWVb3h5dqgjLwkfeEVKjXkeiMtjAuI3RJAqiogAzWGm04c9Kvhr3y848uDyPCYbSBvFD2bv2I4bA7PCewx/BFi3oaQVgm9VQSR6Z3HbKaglS0DNZY7NnwwMpC6rTOScPKdusz1m/GYw7XWY0ag+tfCvO1ofrKCmBEIadFAEk/EG88KxGsG3hiwp7zbbfyjfbcKK7BfO6M0ncyYh6dObVdjXo2Puz83lIZlsAHPJBxhBk1tp1b2PLe6LcuzJ4lr1nPfGu7D3nDMrIOTUmB41MGa6+r5oTK9m1lomio8HvN4FllJNN27dzGEdVgrW7OnL4LiNaaGEAKptIurF4S50vGuBAI+A3oazqDEnyohTZrSru/evuYI8W564S2gFNYZ/hB0OkYhZEH1J+bJdiuFEBqGFOiLp7kJKtuOKpWJSWGZooTfayXMkHTTw18FcIR4Nzm2p0lO4CatyfQLj63SGq4L1EfHJ4ei6pIHnqSlQOenSdxzSxN/2fazs7iiKQRH0VReOvKHoC9mwzAAWZB8IYhHAbXc62Wl8vrb2Go2drgdwvRfpp20oulzMjKo7bSt8cRfLMIdSxpY4uXaLqk5mcAvP05g47MnuZuWr1+JRReHc9/KgSKhCeDVQ7345pZj8Flyak3QUML0Se2Mne65yrgKLascVvU5ncGQxkhUUHjLEd7nxyGr9vXVFtYtb0TAmlRGJWPZohrUhD0tWnZ1Tcm/mwp/sLwRD+3oRH/cntociDetyB1GiOcBIM4CoFXdGLShS5iISDTJMQU/+ZKS3OXksF2F5hvq+WPaUbCMrEApms2uM7IDwZEoKCSfODhZGoimUsyHedQww7CNAWByVS8GmrFIIyp9iAJiuP1EjJ8s8+QcuU1pQNDChv/mlbnPTJ0J/Vc6i85YsFMIPJ4C6I3Z3opS0BImz/X0tQI9PwVGTnjNVC0Emu4C6lZmms1oxK8AsyIA8tSu0li71DMB5SoYZALpXuDonwGfvgiQFeQs4BXgo0eB+V8Frt0G+BroV5Uq8HmYnierEDQTkBA8ExiClIBODwFvrwHOvgiYBuAzAcvwHirTO/r29m2APZRJRVQei2QxOwKg3tkE0ugdSrFz07/8W6Dv50DAB17JUkzCf/PK9K3vKEB1ySGys5weZkUANPo0f6+9oR5rl10KlTgF+cnTgF8CivzCFKBvVOfs00DydCZFMT0hzIoAxk1gAO2dacjhg9ApOzPNFVJrcpjkK2ygf78npWlqwaw4wfFZIA34HMDugqbFWqnaTLHa6Nm8GaFyzIoAxmeBBvboKuVDLg4qBSQpM5SpWbLYJsUsm0Ac7cf7IOcu4ZymN7UVgwKkBqKLf4MFkJ0F4g56+/uBmpuho18AaIldKPdK36gO1Z1DC7qMT5gGZkUDcrPA0rlYe0MtlLYgv7gZUJmsNq3Sz1NtintNL+NNda7ZDEh/xgHOggmUmH2ZErwkBvDuiRje7UiAVqF63l3A7zwOuIqyLZn0PtXiONl7R9+uexygupz1Hs/UV0pTUQ0gEihjk80zUPLSn1lz07vsoPCMlBmggmWy9EweYSjhYHDYhpQS2nWgL/sGcMsB6Hl3QMkqrqhd7ZWb7oC++QDUpd8A4ELD4HaYBoDzAEQbL5KyNJdgGiWlvoYTNqoCBgui49MkPvyfYdy4sBppW3HH1JHjaphEwITymO3Abxm0lZSrQ+0c7xrBoourmGgqX72gisl1alfAXPYqhO6G09cJ029ARC6DI5qYWK99yZExlbM0nDibYNpCVB9ALGkjEjSLpsqmFEA2AUKp6w2r5uNQR4xzeHevaMJ3n+lANGSi+YYGHDoZ45CWyu91nF/ujzv42vJLcKgjjrP9cay5rgaHT8a5HcoAdXwywr9N2Qp9sTQ+o3aW1HntJAw0L/1tvEftDw6iebHtvY87aF7S4L2PpfH7SxrQ3hHDu8eH8Ke3X4wPTsW5nT+8tQn7jvbj3GC6oBAqigOKZYTJxukZtUfx+rFWvHtiALXBS2EZ9VDKS35SDoDXAjEiUI7HfxTp0aNS0M4QYMd4MxaIZiLFz+VEPE9Rir5PAv7ZJRsO1o7psVPCMGugeC7i91ktoLx91gTiSQdt378RNy6syakfq27GBAie2pt4ZPc/4Ik9/4naqiAWNV2JLV9/CvOqvSUwqf2P27p5dL62vBELsyaQ107aceEjXZ/Q/nl1MmZ4+GQMN33rHaaTzCqWdCYxAVqGmkK7zpBf+C//eMeKwYJO0BspgfqoDwGflwK7an4Iv3VplMvZBCQ5I7J/ckaO6zLzPznyEra1PosFtfMQsqrx/pnj+Jvn70PKHoOrFNt8/3Aa3QNjzDxlm6lNbocyz0rlmKey995zoPllpgHA1ZeEsfCiEH+jh2jm3aYiK+aiswD9npIX2YZoS4tslqAygRvvJfH/iVADp3pP46GX/hHRYASOcuEoG3PCtXiz8238/a4HYEjJDH/Sn0L34Jg3/WfUk5hXWnGdR197HFv3/4jLjusd/uC+MpWpzDRo0jrNtNG3HM3TnQWmAuUosjm5fFA8b7s2M5kYSyASiMBV3lEdYqAuXMea0VTTiPub/w533jg3M9N7CRIPCoYwsLV1G36w53GY0sS86FysW/wV73jCBLc1Pj2XwO0kKNsJ0mh1D7pIpmUuJ09UEKNBy8K/7NuE904fQl1VHRx2XuMgIdSH6/Bk6zbUhxvxYecKJFLDWPu7FyFNgQ40Qj4Lz7z1JB59bRPmVM3hdr/9wrdhiAhWLlyNeCoN08hEhRltoL2J2IjLtJWLsgRA0mYBDCkkbcUqR9lYUvNoMICXP9iDZ958CrWh2s8xnwXZczRYjR/s2QQ1aOGqedeiayDNGy7UxpZ9W/DsO5tRE6ph5unoi2n4cP8L38J3vvwkrrtkKeKpUdYM4jfrp2IjKhcYlYOiPmBStZG0veWl66RUiAR8OBf7BE+90YKgFfBy71OCAiYDIykHK6/1Yd1NF8FxDNSFA3i+fQuea9+M2lBNbqOUssXErBQKm1/7Jk71HkNtKAgh3FzKMEtPJahIACx5lj4fFuK//9r6IAZH+mCZvqK7vKQFQb/Ah6ccbD9wEN2x4/hx+3/gmbc2IRKo8WaEPCGSU7QMP5LpBB7Z/Vc4O3CGBU0zTtbpVaD9jIoEkFNnrRD2+/B8+1YcOdOGcKA65/QKgtcCGgPDCqc/68NDL/8xnm9/ApFAtRdETcKO0i4CVggDI+fwyO6/xMBILwKWn99PBxULgDqO+ANoP/02Xjj0Q0T8ZLPnO72pQE4rPuLw1ti6ZQvQMzgEyyR3RHP61GNJPiHki6Br4CN8b/dfY9ROwGdYrCGVoiIBUIc+w0Rfog9b9j8IKSTv+JYKUvFQwOB9AYrhIyEfzyilnDskIZOmneh5H99/9T4oODA5rqhMCBUJgECO7Mm2h9ETOwO/FSyPgEw0l10LUPxQzukQEkI0WIvDZ/bjsdceYFpoEErZ3J2IsgWgeMqrwovvP4s3Tu5mp5UNdkpF1gTWLm3gh8yh3HMGJITqYB3aOl7CltaHEfQFQQvzcoVQVhxAahbyR/HzrsPY/s4/I+yPcvhbLvJNgEDmQO/KRVYIr3z4X3DdECxzBbT2jt2UitIFQJ5bSIymk/i3A49xyOsz6Oww7eqWbv8eBC+Be/s8Yq16b9+/3FYINOJV/ij2HtuJ2MgiWLLKO89cYmslC4A6MoWBxFgc5+JdsCwDaZcYKH/kyGn1xUdxb+aAxPYPRtEQ9cGpQJu8gxMupIhUQElmZUHn7S2MORzUFNAdUnaKw+fXNMJBHNAkv/IFQP1EQkG8/xEfwMbljY2QOli2/Wa1iQRgIIyYELxcKqRJzKOAQzyzM6d/Bq4YTTZ2YBhC1mdOXU/SBiUcFdJpC2u+sAk3fXEOUmlV9skMEhdlg7r6knj0hY+Zh/u+9BwW1If42Ey5ZkCzJ+Uq3vrFAI4dPQtD5h8smAA+US7pkMnwwJWjSc8Y6ZpJi1CNG/a+Lqyq1dpOkmSmXFxyJhYStWFfZsTKJFlrtv9TPUn8ye3zmcJ//+9PcXljiM8Klp/b8sLxwUSaDoEVGxBXWCFD2yP7enas+RLxbvIdG1rkabwlhbnaSylMzZR3FsdFX5wFWBEoZvKZmtNYBJ+pcG5opGj2phC8jHSxwdBaCJPE9KbX1n5p8gUjCkIlfqKd5HcKjf44yIsX66wwyNv0Zk6K+kwJw5heeyXOooZ2klo66kWm7liv9i4VbdSSzs4qN31QWFW01VB0hcGrsAofyv7Eki7uuL6eHyrTu0rbK4157RJvyrUPdu9cc4RNf9fdrjcNHtvlZYFhfBda7z/vhtgMgOL+SNDgvD2Byt5aYCYh2LoF1IP5PHuhMF8i2GnQOXplj2yVgRqTblrMFDk8E5iCNy1yGxcz1RnBuzViEm89z/1e7q6AN+g5ZK7MNIbN4X7/XsMfvfn/15UZUpFdv9CdTzSPpSx5p5seaZOBWjrMmzmq9atH1uZnBuzHXOKBeElZ4q7OnzWPEY/5Jj5hNdii6GpZ7OlVQ+f6j97uphNbhBkwhFVlZFweBVq0Nasqd4HTcXUFfss08WDx3jrRTLQTD8QL8cTX5ojH8+azSTF+yXDuPXtvk4bvfiHUamHSQsO5wC9OmtAOxRRyn9LuP322Y9Vej8VSL06Og67T5O7eNm04eL0Wqhlwb4HGBXp1FqcB44DQ8pXuHSsOMyvehbApr7kWjz4mu3u7sdWk8/YX1OXpK0aTdAFiolOfxuXpCfg/en3+fwFVySuSswJRLQAAAABJRU5ErkJggg==">
-  <b>分割列印小幫手</b><span class="ver" id="verTxt">v1.7.3</span>
+  <b>分割列印小幫手</b><span class="ver" id="verTxt">v1.8</span>
   <div class="doc" id="docName">把大圖拆成多張紙，印出來拼成海報</div>
-  <button type="button" class="title-save" data-act="saveProject">儲存專案</button>
 </div>
 
-  <div class="quick-actions" role="group" aria-label="輸出與工具">
-    <button type="button" class="quick-tools" id="quickTools" aria-controls="advancedTools" aria-expanded="false">設定</button>
-    <button type="button" id="mobileRibbon" aria-controls="advancedTools" aria-expanded="false">工具列</button>
-    <button type="button" class="need" data-act="print">列印</button>
-    <button type="button" class="need quick-primary" data-act="pdf">匯出 PDF</button>
+<header class="topbar" role="toolbar" aria-label="主要工具">
+  <button type="button" class="tb" data-act="open" title="開啟檔案（Ctrl+O）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1H7.5a2 2 0 0 0-1.9 1.4L3 19z"/><path d="M3 19l2.6-7.6A2 2 0 0 1 7.5 10H22l-2.7 8a2 2 0 0 1-1.9 1H3z"/></svg><span>開啟</span></button>
+  <button type="button" class="tb" data-act="saveProject" title="儲存可再編輯的專案檔"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg><span>儲存專案</span></button>
+  <span class="tb-sep" aria-hidden="true"></span>
+  <button type="button" class="tb icon-only" id="btnUndo" data-act="undo" title="復原（Ctrl+Z）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>復原</span></button>
+  <button type="button" class="tb icon-only" id="btnRedo" data-act="redo" title="取消復原（Ctrl+Y）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span>取消復原</span></button>
+  <span class="tb-sep" aria-hidden="true"></span>
+  <div class="seg view-seg" role="group" aria-label="檢視方式">
+    <button type="button" class="on" data-view="poster"><span class="lg">拼好的樣子</span><span class="sh">拼好</span></button><button type="button" data-view="sheets"><span class="lg">逐張檢視</span><span class="sh">逐張</span></button>
   </div>
-
-<div id="advancedTools" hidden>
-  <div class="quick-setup" role="group" aria-label="快速列印設定">
-    <button type="button" data-act="open">開啟檔案</button>
-    <div class="quick-field"><label for="quickPaper">紙張</label><select id="quickPaper"></select></div>
-    <div class="quick-field"><button type="button" id="quickGrid" data-act="gridPicker">選張數</button></div>
-    <div class="quick-field"><label for="quickOverlap">重疊（mm）</label><input type="number" id="quickOverlap" min="0" max="50" step="1" inputmode="numeric"></div>
-  </div>
-<div id="advancedToggle">
-  <button class="btn" data-act="saveProject">儲存專案</button>
-  <button class="btn" data-act="templates">常用版型</button>
-  <button class="btn" data-act="printerMargin">印表機邊界</button>
-  <button class="btn" data-act="savePrintDefaults">記為列印預設</button>
-  <button class="btn need need-crop" data-act="crop">裁切滿版</button>
-</div>
-<div class="tabs" id="tabs">
-  <button class="tab file" id="tabFile">檔案</button>
-  <button class="tab on" data-p="home">常用</button>
-  <button class="tab" data-p="insert">插入</button>
-  <button class="tab" data-p="design">設計</button>
-  <button class="tab" data-p="layout">版面配置</button>
-  <button class="tab" data-p="tile">拼貼</button>
-  <button class="tab" data-p="view">檢視</button>
-  <button class="tab ctx hide" data-p="text" id="tabText">文字格式</button>
-</div>
-
-<div class="ribbon" id="advancedRibbon">
-  <!-- 常用 -->
-  <div class="pane on" id="p-home">
-    <div class="grp"><div class="gbody">
-      <button class="big" data-act="open"><span class="ic">📂</span>開啟<br>檔案</button>
-      <div class="col">
-        <button class="sm" data-act="saveProject">儲存專案</button>
-        <button class="sm" id="btnUndo" data-act="undo"><span class="ic">↶</span>復原</button>
-        <button class="sm" id="btnRedo" data-act="redo"><span class="ic">↷</span>取消復原</button>
-      </div>
-    </div><div class="gname">檔案</div></div>
-    <div class="grp" id="gPage"><div class="gbody"><div class="col">
-      <div class="fld"><button class="sm" data-act="pgPrev">◀</button><input type="number" id="pgNum" min="1" value="1" style="width:46px"> / <span id="pgTot">1</span><button class="sm" data-act="pgNext">▶</button></div>
-      <label class="ck"><input type="checkbox" id="optAllPages">匯出時全部頁面都分割</label>
-      <div class="note" id="allPagesNote">每頁用相同的紙張設定</div>
-    </div></div><div class="gname">PDF 頁面</div></div>
-    <div class="grp"><div class="gbody">
-      <button class="big need" data-act="rotL"><span class="ic">↺</span>向左<br>旋轉</button>
-      <button class="big need" data-act="rotR"><span class="ic">↻</span>向右<br>旋轉</button>
-    </div><div class="gname">旋轉</div></div>
-    <div class="grp"><div class="gbody">
-      <button class="big need" data-act="center"><span class="ic">⊕</span>置中</button>
-      <div class="col">
-        <button class="sm need" data-act="alT"><span class="ic">⤒</span>靠上</button>
-        <button class="sm need" data-act="alB"><span class="ic">⤓</span>靠下</button>
-        <button class="sm need" data-act="alL"><span class="ic">⇤</span>靠左</button>
-      </div>
-      <div class="col">
-        <button class="sm need" data-act="alR"><span class="ic">⇥</span>靠右</button>
-        <div class="note" style="max-width:120px">也可以直接用滑鼠<b>拖曳</b>排位置</div>
-      </div>
-    </div><div class="gname">排位置（選取的物件）</div></div>
-    <div class="grp"><div class="gbody">
-      <div class="col">
-        <button class="sm need" data-act="zin"><span class="ic">＋</span>放大</button>
-        <button class="sm need" data-act="zout"><span class="ic">－</span>縮小</button>
-        <div class="fld"><span>比例</span><input type="number" id="scalePct" min="10" max="400" step="5" value="100">%</div>
-      </div>
-      <button class="big need" data-act="fit"><span class="ic">⛶</span>重設<br>大小位置</button>
-    </div><div class="gname">大小</div></div>
-    <div class="grp"><div class="gbody">
-      <button class="big need" data-act="pdf"><span class="ic">💾</span>匯出<br>PDF</button>
-      <button class="big need" data-act="saveAs"><span class="ic">📝</span>另存<br>PDF…</button>
-      <button class="big need" data-act="print"><span class="ic">🖨</span>列印</button>
-    </div><div class="gname">輸出</div></div>
-  </div>
-
-  <!-- 插入 -->
-  <div class="pane" id="p-insert">
-    <div class="grp"><div class="gbody">
-      <button class="big" data-act="templates"><span class="ic">▤</span>常用<br>版型</button>
-      <button class="big" data-act="newBlank"><span class="ic">⬜</span>空白<br>海報</button>
-      <button class="big" data-act="newBanner"><span class="ic"><svg class="bn" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 6h26" stroke="#8a6d3b" stroke-width="2" stroke-linecap="round"/><path d="M6 6v4M26 6v4" stroke="#8a6d3b" stroke-width="1.6"/><rect x="2" y="10" width="28" height="12" rx="1.5" fill="#c81e3c"/><path d="M2 22l3 4 3-4M24 22l3 4 3-4" fill="#c81e3c"/><rect x="5" y="13" width="5" height="6" rx="1" fill="#fff"/><rect x="13.5" y="13" width="5" height="6" rx="1" fill="#fff"/><rect x="22" y="13" width="5" height="6" rx="1" fill="#fff"/></svg></span>布條<br>（長條字）</button>
-    </div><div class="gname">新海報</div></div>
-    <div class="grp"><div class="gbody">
-      <button class="big" data-act="addText"><span class="ic">🅰</span>文字<br>標題</button>
-      <button class="big need-image" data-act="replaceImage"><span class="ic">↻</span>更換<br>圖片</button>
-      <button class="big" data-act="addImage"><span class="ic">🖼</span>加入<br>圖片</button>
-      <div class="note" style="max-width:130px">可以加很多張圖，排成拼貼海報；拖曳右下角小方塊可以縮放</div>
-    </div><div class="gname">加入</div></div>
-    <div class="grp"><div class="gbody"><div class="col">
-      <button class="sm need-item" data-act="delItem"><span class="ic">🗑</span>刪除</button>
-      <button class="sm need-item" data-act="upItem"><span class="ic">⬆</span>上移一層</button>
-      <button class="sm need-item" data-act="downItem"><span class="ic">⬇</span>下移一層</button>
-    </div><div class="col">
-      <button class="sm need-text" data-act="editText"><span class="ic">✏</span>編輯文字</button>
-      <button class="sm need-item" data-act="dupItem"><span class="ic">⧉</span>複製一份</button>
-    </div></div><div class="gname">選取的物件</div></div>
-  </div>
-
-  <!-- 設計 -->
-  <div class="pane" id="p-design">
-    <div class="grp"><div class="gbody">
-      <button class="big need fx on" data-fx="none"><span class="ic">🖼</span>原圖</button>
-      <button class="big need fx" data-fx="gray"><span class="ic">◐</span>黑白<br>灰階</button>
-      <button class="big need fx" data-fx="line"><span class="ic">✎</span>線稿<br>著色用</button>
-      <button class="big need fx" data-fx="light"><span class="ic">◌</span>淡色<br>描圖用</button>
-      <div class="col"><div class="fld"><span>線條粗細</span><select id="lineW"><option value="1">細</option><option value="2" selected>中</option><option value="3">粗</option></select></div>
-      <div class="note" style="max-width:150px">線稿：印出來給學生分組著色，再拼成大海報</div></div>
-    </div><div class="gname">圖片效果</div></div>
-    <div class="grp"><div class="gbody"><div class="col">
-      <button class="sm need need-crop" data-act="crop">裁切滿版</button>
-      <div class="fld"><span class="lb">四周留白</span><input type="number" id="pad" min="0" max="20" step="1" value="0"> %</div>
-      <div class="fld"><span class="lb">背景色</span><input type="color" id="bgColor" value="#ffffff"></div>
-      <div class="note">留白會在圖片四周加一圈背景色</div>
-    </div><div class="col">
-      <div class="fld"><span class="lb">外框粗細</span><input type="number" id="frameW" min="0" max="50" step="1" value="0"> mm</div>
-      <div class="fld"><span class="lb">外框顏色</span><input type="color" id="frameColor" value="#185abd"></div>
-      <div class="note">0 = 不加外框</div>
-    </div></div><div class="gname">外框與留白</div></div>
-  </div>
-
-  <!-- 版面配置 -->
-  <div class="pane" id="p-layout">
-    <div class="grp"><div class="gbody"><div class="col">
-      <div class="fld"><span class="lb">紙張大小</span><select id="paper">
-        <option value="A4" selected>A4（21×29.7 cm）</option><option value="A3">A3（29.7×42 cm）</option>
-        <option value="B4">B4（25.7×36.4 cm）</option><option value="B5">B5（18.2×25.7 cm）</option>
-        <option value="A5">A5（14.8×21 cm）</option><option value="Letter">Letter（21.6×27.9 cm）</option></select></div>
-      <div class="fld"><span class="lb">方向</span>
-        <button class="sm on" data-or="auto">自動</button><button class="sm" data-or="p">▯ 直向</button><button class="sm" data-or="l">▭ 橫向</button></div>
-    </div></div><div class="gname">紙張</div></div>
-    <div class="grp"><div class="gbody"><div class="col">
-      <div class="fld"><span class="lb">四周白邊</span><input type="number" id="margin" min="3" max="30" step="0.5" value="8"> mm</div>
-      <div class="fld"><span class="lb">重疊邊</span><input type="number" id="overlap" min="0" max="50" step="1" value="10"> mm <button type="button" class="sm" data-act="savePrintDefaults">記為列印預設</button></div>
-      <div class="note">白邊＝印表機印不到的地方；重疊＝相鄰兩張重複印的寬度</div>
-    </div>
-    <div class="col">
-      <button class="sm" data-act="printerMargin"><span class="ic">🖨</span><span id="printerMarginLabel">印表機邊界</span></button>
-      <div class="fld winonly"><select id="printerSel" style="max-width:170px"><option value="">（預設印表機）</option></select></div>
-      <button class="sm" data-act="testPage"><span class="ic">📏</span>邊界測試頁</button>
-      <button class="sm" data-act="marginHelp"><span class="ic">❔</span>要留多少邊？</button>
-    </div></div><div class="gname">邊界</div></div>
-    <div class="grp"><div class="gbody"><div class="col">
-      <div class="fld"><span class="lb">決定方式</span><select id="mode">
-        <option value="cols">指定橫向幾張</option><option value="grid">指定幾欄×幾列</option><option value="width">指定成品寬度</option></select></div>
-      <div class="fld" id="rowCols"><span class="lb">橫向</span><input type="number" id="cols" min="1" max="40" value="2"> 張（直向自動）</div>
-      <div class="fld hide" id="rowGrid"><span class="lb">欄×列</span><input type="number" id="gc" min="1" max="40" value="2">×<input type="number" id="gr" min="1" max="40" value="2"></div>
-      <div class="fld hide" id="rowWidth"><span class="lb">成品寬</span><input type="number" id="tw" min="5" max="3000" value="100"> 公分</div>
-    </div><div class="col">
-      <div class="fld"><span class="lb">常用尺寸</span><select id="preset">
-        <option value="">— 快速選擇 —</option>
-        <option value="29.7x42">A3（29.7×42 cm）</option>
-        <option value="42x59.4">A2（42×59.4 cm）</option>
-        <option value="59.4x84.1">A1（59.4×84.1 cm）</option>
-        <option value="84.1x118.9">A0（84.1×118.9 cm）</option>
-        <option value="39.3x54.5">四開（39.3×54.5 cm）</option>
-        <option value="54.5x78.7">對開（54.5×78.7 cm）</option>
-        <option value="78.7x109.2">全開（78.7×109.2 cm）</option>
-        <option value="w100">寬 1 公尺</option>
-        <option value="w150">寬 1.5 公尺</option>
-        <option value="w200">寬 2 公尺</option>
-      </select></div>
-      <div class="fld"><label class="lb" for="sheetPreset">張數快選</label><select id="sheetPreset">
-        <option value="">— 依紙張等比放大 —</option>
-        <option value="1x1">1 張（1×1）</option>
-        <option value="2x1">2 張（2×1）</option><option value="1x2">2 張（1×2）</option>
-        <option value="3x1">3 張（3×1）</option><option value="1x3">3 張（1×3）</option>
-        <option value="2x2">4 張（2×2）</option>
-        <option value="3x2">6 張（3×2）</option><option value="2x3">6 張（2×3）</option>
-        <option value="3x3">9 張（3×3）</option>
-        <option value="4x3">12 張（4×3）</option><option value="3x4">12 張（3×4）</option>
-        <option value="4x4">16 張（4×4）</option>
-      </select></div>
-      <button class="sm" data-act="gridPicker">圖形選張數</button>
-      <button class="sm need" data-act="saver"><span class="ic">🌱</span>省紙建議</button>
-    </div></div><div class="gname">海報大小</div></div>
-  </div>
-
-  <!-- 拼貼 -->
-  <div class="pane" id="p-tile">
-    <div class="grp"><div class="gbody"><div class="col">
-      <label class="ck"><input type="checkbox" id="optCut" checked>裁切線（剪白邊用）</label>
-      <label class="ck"><input type="checkbox" id="optMark" checked>對位記號與重疊虛線</label>
-      <label class="ck"><input type="checkbox" id="optLabel" checked>位置標示（A1、B2…）＋小地圖</label>
-    </div><div class="col">
-      <label class="ck"><input type="checkbox" id="optGuide" checked>第一頁加印拼貼說明</label>
-      <label class="ck"><input type="checkbox" id="optSkip" checked>略過完全空白的頁</label>
-      <label class="ck"><input type="checkbox" id="optRaster">相容模式（PDF 轉成圖片輸出）</label>
-    </div><div class="col">
-      <label class="ck"><input type="checkbox" id="optAssembly">標示剪裁與塗膠</label>
-      <label class="ck"><input type="checkbox" id="optParallelGlue" checked>平行對位線（重疊區）</label>
-      <div class="fld"><span>裁切線粗細</span><select id="cutW"><option value="1">細</option><option value="2" selected>中</option><option value="3">粗</option><option value="4">特粗</option></select></div>
-    </div><div class="col">
-      <label class="ck"><input type="checkbox" id="optBackGlue">背面接縫貼合</label>
-      <div class="note" style="max-width:150px">印表機印得太淡、剪的時候看不清楚，就選粗一點</div>
-    </div></div><div class="gname">拼貼輔助</div></div>
-    <div class="grp"><div class="gbody"><div class="col">
-      <div class="fld"><span>只印</span><input type="text" id="onlyTxt" placeholder="全部（例：A1, B2）" style="width:150px;height:22px;border:1px solid #bdbdbd;padding:0 4px"></div>
-      <div class="fld"><button class="sm need" id="pickBtn" data-act="pick"><span class="ic">👆</span>在預覽上點選</button><button class="sm need" data-act="pickAll"><span class="ic">↺</span>全部</button></div>
-      <div class="note">某一張印壞了，只重印那一張</div>
-    </div></div><div class="gname">列印範圍</div></div>
-    <div class="grp"><div class="gbody"><div class="col">
-      <label class="ck"><input type="checkbox" id="optPuzzle">拼圖遊戲模式</label>
-      <div class="note" style="max-width:190px">印出順序打亂、不印位置標示，最後一頁是老師用的答案</div>
-    </div></div><div class="gname">班級活動</div></div>
-    <div class="grp"><div class="gbody">
-      <button class="big" data-act="howto"><span class="ic">📖</span>怎麼<br>拼貼</button>
-      <button class="big" data-act="guide"><span class="ic">📘</span>使用<br>指南</button>
-    </div><div class="gname">說明</div></div>
-  </div>
-
-  <!-- 檢視 -->
-  <div class="pane" id="p-view">
-    <div class="grp"><div class="gbody">
-      <button class="big on" data-view="poster"><span class="ic">🖼</span>拼好的<br>樣子</button>
-      <button class="big" data-view="sheets"><span class="ic">📑</span>逐張<br>檢視</button>
-    </div><div class="gname">檢視模式</div></div>
-    <div class="grp"><div class="gbody">
-      <button class="big" data-act="zoomFit"><span class="ic">🔍</span>整頁</button>
-      <button class="big" data-act="zoom100"><span class="ic">1:1</span>100%</button>
-    </div><div class="gname">縮放</div></div>
-    <div class="grp"><div class="gbody">
-      <button class="big" data-act="keys"><span class="ic">⌨</span>快捷鍵<br>一覽</button>
-      <div class="note" style="max-width:150px">在預覽上按<b>滑鼠右鍵</b>有更多功能（手機：長按）</div>
-    </div><div class="gname">說明</div></div>
-  </div>
-
-  <!-- 文字格式（選取文字時出現） -->
-  <div class="pane" id="p-text">
-    <div class="grp"><div class="gbody">
-      <button class="big" data-act="editText"><span class="ic">✏</span>編輯<br>文字</button>
-      <div class="col">
-        <div class="fld"><span class="lb">字型</span><select id="tFont"></select></div>
-        <div class="fld"><span class="lb">字高</span><input type="number" id="tSize" min="0.5" max="300" step="0.5"> 公分</div>
-        <label class="ck"><input type="checkbox" id="tBold">粗體</label>
-      </div>
-      <div class="col">
-        <div class="fld"><span class="lb">文字顏色</span><input type="color" id="tColor"></div>
-        <div class="fld"><label class="ck"><input type="checkbox" id="tStroke">外框描邊</label><input type="color" id="tStrokeColor"></div>
-        <div class="fld"><span class="lb">對齊</span><select id="tAlign"><option value="center">置中</option><option value="left">靠左</option><option value="right">靠右</option></select></div>
-      </div>
-    </div><div class="gname">文字格式</div></div>
-  </div>
-</div>
-
-</div>
+  <span class="tb-fill"></span>
+  <button type="button" class="tb" data-act="more" title="更多：版型、邊界測試頁、使用指南…"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg><span>更多</span></button>
+  <button type="button" class="tb need" data-act="print" title="列印（Ctrl+P）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>列印</span></button>
+  <button type="button" class="tb tb-pri need" data-act="pdf" title="匯出 PDF（Ctrl+S）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>匯出 PDF</span></button>
+</header>
 
 <div id="bar"><span id="barText"></span><button class="x" onclick="this.parentNode.className=''">✕</button></div>
 
@@ -500,30 +360,209 @@ body.desk .webonly{display:none!important}
   <button type="button" class="hint-close" data-act="dismissResizeHint" aria-label="關閉圖片調整提醒">✕</button>
 </div>
 
-<div class="preview-workspace">
-  <div class="preview-tabs" role="group" aria-label="預覽左側快選">
-    <button type="button" data-act="quickPrintSetup"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>快速設定</button>
-    <button type="button" data-act="gridPicker"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/></svg>張數快選</button>
-    <button type="button" class="need" data-act="previewSheets" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8 8 12 12M8 16 20 4"/></svg>剪貼位置</button>
-    <button type="button" id="sidePreviewEdit" data-act="previewEdit" title="調整大小與變形" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 16h8V8m-5 0h5v5m0-5-8 8"/></svg>調整圖片</button>
-  </div>
-<div id="stage">
-  <div id="empty">
-    <div style="font-size:16px;color:#333">把大圖拆成多張紙，印出來拼成海報</div>
-    <button class="big" data-act="open">📂 開啟檔案</button>
-    <div>或直接把檔案拖進來</div>
-    <div id="emptyFmt" style="font-size:12px">支援：圖片、PDF、分割列印專案<br>Word／Excel 請先「另存新檔 → PDF」</div>
-    <div class="alt"><button data-act="templates">常用版型</button><button data-act="newBlank">⬜ 空白海報</button><button data-act="newBanner"><svg class="bn bns" width="17" height="17" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 6h26" stroke="#8a6d3b" stroke-width="2" stroke-linecap="round"/><path d="M6 6v4M26 6v4" stroke="#8a6d3b" stroke-width="1.6"/><rect x="2" y="10" width="28" height="12" rx="1.5" fill="#c81e3c"/><path d="M2 22l3 4 3-4M24 22l3 4 3-4" fill="#c81e3c"/><rect x="5" y="13" width="5" height="6" rx="1" fill="#fff"/><rect x="13.5" y="13" width="5" height="6" rx="1" fill="#fff"/><rect x="22" y="13" width="5" height="6" rx="1" fill="#fff"/></svg> 布條（長條字）</button></div>
-  </div>
-  <div id="cvWrap" class="hide"><canvas id="cv"></canvas><div id="imageHandles" hidden><div id="imageFrame"></div></div></div>
-</div>
+<div class="workspace">
+  <aside class="panel" id="panel" aria-label="設定">
 
+    <!-- ① 紙張與大小 -->
+    <section class="step open" data-step="1">
+      <button type="button" class="step-hd" aria-expanded="true"><span class="no">1</span><span class="st">紙張與大小</span><span class="sum" id="sum1"></span><span class="chev" aria-hidden="true"></span></button>
+      <div class="step-bd">
+        <div class="pbtns">
+          <button type="button" class="pbtn wide accent" data-act="quickPrintSetup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>快速設定（紙張、張數、貼合方式一次設好）</button>
+        </div>
+        <div class="prow"><label for="paper">紙張</label><select id="paper">
+          <option value="A4" selected>A4（21×29.7 cm）</option><option value="A3">A3（29.7×42 cm）</option>
+          <option value="B4">B4（25.7×36.4 cm）</option><option value="B5">B5（18.2×25.7 cm）</option>
+          <option value="A5">A5（14.8×21 cm）</option><option value="Letter">Letter（21.6×27.9 cm）</option></select></div>
+        <div class="prow"><span class="pl">方向</span><div class="seg"><button type="button" class="on" data-or="auto">自動</button><button type="button" data-or="p">直向</button><button type="button" data-or="l">橫向</button></div></div>
+        <div class="prow"><label for="sheetPreset">張數</label><select id="sheetPreset">
+          <option value="">— 選擇張數 —</option>
+          <option value="1x1">1 張（1×1）</option>
+          <option value="2x1">2 張（2×1）</option><option value="1x2">2 張（1×2）</option>
+          <option value="3x1">3 張（3×1）</option><option value="1x3">3 張（1×3）</option>
+          <option value="2x2">4 張（2×2）</option>
+          <option value="3x2">6 張（3×2）</option><option value="2x3">6 張（2×3）</option>
+          <option value="3x3">9 張（3×3）</option>
+          <option value="4x3">12 張（4×3）</option><option value="3x4">12 張（3×4）</option>
+          <option value="4x4">16 張（4×4）</option>
+        </select></div>
+        <button type="button" class="minimap" id="miniMapBtn" data-act="gridPicker" title="點一下用圖形選張數">
+          <canvas id="miniMap" width="300" height="160" aria-hidden="true"></canvas>
+          <span class="mm-cap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg><span id="miniMapTxt">開啟檔案後，這裡會顯示圖片分在哪幾張紙</span></span>
+        </button>
+        <div class="prow"><label for="preset">成品尺寸</label><select id="preset">
+          <option value="">— 常用尺寸 —</option>
+          <option value="29.7x42">A3（29.7×42 cm）</option>
+          <option value="42x59.4">A2（42×59.4 cm）</option>
+          <option value="59.4x84.1">A1（59.4×84.1 cm）</option>
+          <option value="84.1x118.9">A0（84.1×118.9 cm）</option>
+          <option value="39.3x54.5">四開（39.3×54.5 cm）</option>
+          <option value="54.5x78.7">對開（54.5×78.7 cm）</option>
+          <option value="78.7x109.2">全開（78.7×109.2 cm）</option>
+          <option value="w100">寬 1 公尺</option>
+          <option value="w150">寬 1.5 公尺</option>
+          <option value="w200">寬 2 公尺</option>
+        </select></div>
+        <details class="more">
+          <summary>自訂大小</summary>
+          <div class="prow"><label for="mode">決定方式</label><select id="mode">
+            <option value="cols">指定橫向幾張</option><option value="grid">指定幾欄×幾列</option><option value="width">指定成品寬度</option></select></div>
+          <div class="prow" id="rowCols"><label for="cols">橫向</label><input type="number" id="cols" min="1" max="40" value="2"><span class="unit">張（直向自動）</span></div>
+          <div class="prow hide" id="rowGrid"><span class="pl">欄 × 列</span><input type="number" id="gc" min="1" max="40" value="2" aria-label="欄"><span class="unit">×</span><input type="number" id="gr" min="1" max="40" value="2" aria-label="列"></div>
+          <div class="prow hide" id="rowWidth"><label for="tw">成品寬</label><input type="number" id="tw" min="5" max="3000" value="100"><span class="unit">公分</span></div>
+        </details>
+        <div class="pbtns"><button type="button" class="pbtn need" data-act="saver">🌱 省紙建議</button></div>
+      </div>
+    </section>
+
+    <!-- ② 白邊與剪貼 -->
+    <section class="step" data-step="2">
+      <button type="button" class="step-hd" aria-expanded="false"><span class="no">2</span><span class="st">白邊與剪貼</span><span class="sum" id="sum2"></span><span class="chev" aria-hidden="true"></span></button>
+      <div class="step-bd">
+        <div class="prow"><label for="margin">四周白邊</label><input type="number" id="margin" min="3" max="30" step="0.5" value="8"><span class="unit">mm</span></div>
+        <div class="pbtns">
+          <button type="button" class="pbtn" data-act="printerMargin">🖨 <span id="printerMarginLabel">印表機邊界</span></button>
+          <button type="button" class="pbtn" data-act="testPage">📏 邊界測試頁</button>
+          <button type="button" class="pbtn" data-act="marginHelp">❔ 要留多少？</button>
+        </div>
+        <div class="prow winonly"><label for="printerSel">印表機</label><select id="printerSel"><option value="">（預設印表機）</option></select></div>
+        <div class="prow"><label for="overlap">重疊邊</label><input type="number" id="overlap" min="0" max="50" step="1" value="10"><span class="unit">mm（0＝背面接紙）</span></div>
+        <div class="pgroup">
+          <label class="pchk"><input type="checkbox" id="optAssembly" checked>標示剪裁與塗膠位置（要剪掉／要塗膠）</label>
+          <label class="pchk sub"><input type="checkbox" id="optParallelGlue" checked>重疊區加平行對位線</label>
+          <label class="pchk sub"><input type="checkbox" id="optBackGlue">背面接縫貼合（附接紙）</label>
+          <label class="pchk"><input type="checkbox" id="optCut" checked>裁切線</label>
+          <div class="prow sub"><label for="cutW">裁切線粗細</label><select id="cutW"><option value="1">細</option><option value="2" selected>中</option><option value="3">粗</option><option value="4">特粗</option></select></div>
+          <label class="pchk"><input type="checkbox" id="optMark" checked>對位記號與重疊虛線</label>
+          <label class="pchk"><input type="checkbox" id="optLabel" checked>位置標示（A1、B2…）與小地圖</label>
+        </div>
+        <div class="pbtns">
+          <button type="button" class="pbtn wide need" id="previewSheets" data-act="previewSheets"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8 8 12 12M8 16 20 4"/></svg><span class="lbl">剪裁與塗膠</span></button>
+          <button type="button" class="pbtn" data-act="howto">📖 怎麼拼貼</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ③ 圖片 -->
+    <section class="step" data-step="3">
+      <button type="button" class="step-hd" aria-expanded="false"><span class="no">3</span><span class="st">圖片位置與效果</span><span class="sum" id="sum3"></span><span class="chev" aria-hidden="true"></span></button>
+      <div class="step-bd">
+        <div class="pgroup" id="gPage">
+          <div class="prow"><span class="pl">PDF 頁面</span><button type="button" class="pbtn sq" data-act="pgPrev" aria-label="上一頁">◀</button><input type="number" id="pgNum" min="1" value="1" aria-label="頁碼"><span class="unit">/ <span id="pgTot">1</span></span><button type="button" class="pbtn sq" data-act="pgNext" aria-label="下一頁">▶</button></div>
+          <label class="pchk"><input type="checkbox" id="optAllPages">匯出時每一頁都分割</label>
+          <div class="pnote" id="allPagesNote">每頁用相同的紙張設定</div>
+        </div>
+        <div class="pbtns">
+          <button type="button" class="pbtn wide need" id="previewEdit" data-act="previewEdit"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 16h8V8m-5 0h5v5m0-5-8 8"/></svg>調整大小與變形</button>
+        </div>
+        <div class="prow"><span class="pl">位置</span><div class="iconrow">
+          <button type="button" class="pbtn sq need" data-act="center" title="置中（Ctrl+E）">⊕</button>
+          <button type="button" class="pbtn sq need" data-act="alT" title="靠上">⤒</button>
+          <button type="button" class="pbtn sq need" data-act="alB" title="靠下">⤓</button>
+          <button type="button" class="pbtn sq need" data-act="alL" title="靠左">⇤</button>
+          <button type="button" class="pbtn sq need" data-act="alR" title="靠右">⇥</button>
+        </div></div>
+        <div class="prow"><span class="pl">大小</span><div class="iconrow">
+          <button type="button" class="pbtn sq need" data-act="zout" title="縮小（-）">－</button>
+          <input type="number" id="scalePct" min="10" max="400" step="5" value="100" aria-label="比例"><span class="unit">%</span>
+          <button type="button" class="pbtn sq need" data-act="zin" title="放大（+）">＋</button>
+          <button type="button" class="pbtn need" data-act="fit" title="回到原本大小位置（Home）">重設</button>
+        </div></div>
+        <div class="prow"><span class="pl">旋轉</span><div class="iconrow">
+          <button type="button" class="pbtn need" data-act="rotL" title="向左旋轉（Shift+R）">↺ 向左</button>
+          <button type="button" class="pbtn need" data-act="rotR" title="向右旋轉（R）">↻ 向右</button>
+          <button type="button" class="pbtn need need-crop" data-act="crop">裁切滿版</button>
+        </div></div>
+        <div class="prow"><span class="pl">效果</span><div class="seg fxseg">
+          <button type="button" class="fx need on" data-fx="none">原圖</button><button type="button" class="fx need" data-fx="gray">黑白</button><button type="button" class="fx need" data-fx="line">線稿</button><button type="button" class="fx need" data-fx="light">淡色</button>
+        </div></div>
+        <div class="prow sub"><label for="lineW">線稿粗細</label><select id="lineW"><option value="1">細</option><option value="2" selected>中</option><option value="3">粗</option></select></div>
+        <div class="pnote">線稿可給學生分組著色；淡色適合描圖、省墨水。</div>
+        <details class="more">
+          <summary>外框與留白</summary>
+          <div class="prow"><label for="pad">四周留白</label><input type="number" id="pad" min="0" max="20" step="1" value="0"><span class="unit">%</span><input type="color" id="bgColor" value="#ffffff" aria-label="背景色" title="背景色"></div>
+          <div class="prow"><label for="frameW">外框</label><input type="number" id="frameW" min="0" max="50" step="1" value="0"><span class="unit">mm</span><input type="color" id="frameColor" value="#185abd" aria-label="外框顏色" title="外框顏色"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ④ 文字與圖片 -->
+    <section class="step" data-step="4">
+      <button type="button" class="step-hd" aria-expanded="false"><span class="no">4</span><span class="st">加字、加圖</span><span class="sum" id="sum4"></span><span class="chev" aria-hidden="true"></span></button>
+      <div class="step-bd">
+        <div class="pbtns">
+          <button type="button" class="pbtn" data-act="addText">🅰 加入文字</button>
+          <button type="button" class="pbtn" data-act="addImage">🖼 加入圖片</button>
+          <button type="button" class="pbtn need-image" data-act="replaceImage">↻ 更換圖片</button>
+        </div>
+        <div class="pgroup" id="itemTools">
+          <div class="pl">選取的物件</div>
+          <div class="pbtns">
+            <button type="button" class="pbtn need-text" data-act="editText">✏ 編輯文字</button>
+            <button type="button" class="pbtn need-item" data-act="dupItem">⧉ 複製</button>
+            <button type="button" class="pbtn need-item" data-act="delItem">🗑 刪除</button>
+            <button type="button" class="pbtn need-item" data-act="upItem">⬆ 上移一層</button>
+            <button type="button" class="pbtn need-item" data-act="downItem">⬇ 下移一層</button>
+          </div>
+        </div>
+        <div class="pgroup" id="textFmt" hidden>
+          <div class="pl">文字格式</div>
+          <div class="prow"><label for="tFont">字型</label><select id="tFont"></select></div>
+          <div class="prow"><label for="tSize">字高</label><input type="number" id="tSize" min="0.5" max="300" step="0.5"><span class="unit">公分</span><label class="pchk inline"><input type="checkbox" id="tBold">粗體</label></div>
+          <div class="prow"><label for="tColor">顏色</label><input type="color" id="tColor"><label class="pchk inline"><input type="checkbox" id="tStroke">描邊</label><input type="color" id="tStrokeColor" aria-label="描邊顏色"></div>
+          <div class="prow"><label for="tAlign">對齊</label><select id="tAlign"><option value="center">置中</option><option value="left">靠左</option><option value="right">靠右</option></select></div>
+        </div>
+        <div class="pl">新海報</div>
+        <div class="pbtns">
+          <button type="button" class="pbtn" data-act="templates">▤ 常用版型</button>
+          <button type="button" class="pbtn" data-act="newBlank">⬜ 空白海報</button>
+          <button type="button" class="pbtn" data-act="newBanner"><svg class="bn bns" width="17" height="17" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 6h26" stroke="#8a6d3b" stroke-width="2" stroke-linecap="round"/><path d="M6 6v4M26 6v4" stroke="#8a6d3b" stroke-width="1.6"/><rect x="2" y="10" width="28" height="12" rx="1.5" fill="#c81e3c"/><path d="M2 22l3 4 3-4M24 22l3 4 3-4" fill="#c81e3c"/><rect x="5" y="13" width="5" height="6" rx="1" fill="#fff"/><rect x="13.5" y="13" width="5" height="6" rx="1" fill="#fff"/><rect x="22" y="13" width="5" height="6" rx="1" fill="#fff"/></svg> 布條</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑤ 列印與輸出 -->
+    <section class="step" data-step="5">
+      <button type="button" class="step-hd" aria-expanded="false"><span class="no">5</span><span class="st">列印與輸出</span><span class="sum" id="sum5"></span><span class="chev" aria-hidden="true"></span></button>
+      <div class="step-bd">
+        <div class="prow"><label for="onlyTxt">只印</label><input type="text" id="onlyTxt" placeholder="全部（例：A1, B2）"></div>
+        <div class="pbtns">
+          <button type="button" class="pbtn need" id="pickBtn" data-act="pick">👆 在預覽上點選</button>
+          <button type="button" class="pbtn need" data-act="pickAll">↺ 全部都印</button>
+        </div>
+        <div class="pgroup">
+          <label class="pchk"><input type="checkbox" id="optGuide" checked>加印拼貼說明頁</label>
+          <label class="pchk"><input type="checkbox" id="optSkip" checked>略過完全空白的頁</label>
+          <label class="pchk"><input type="checkbox" id="optPuzzle">拼圖遊戲模式（打亂順序、附答案）</label>
+          <label class="pchk"><input type="checkbox" id="optRaster">相容模式（PDF 轉成圖片）</label>
+        </div>
+        <div class="pbtns out">
+          <button type="button" class="pbtn wide primary need" data-act="pdf">匯出 PDF</button>
+          <button type="button" class="pbtn need" data-act="saveAs">另存 PDF…</button>
+          <button type="button" class="pbtn need" data-act="print">列印</button>
+        </div>
+        <div class="pbtns"><button type="button" class="pbtn" data-act="savePrintDefaults">★ 把目前設定記為列印預設</button></div>
+        <div class="pnote">列印時請選「實際大小／100%」，不要「縮放至頁面」。</div>
+      </div>
+    </section>
+
+    <!-- 舊版快選欄位（保留給程式同步用，畫面不顯示） -->
+    <div hidden><select id="quickPaper"></select><input type="number" id="quickOverlap"><button type="button" id="quickGrid"></button></div>
+  </aside>
+
+  <div id="stage">
+    <div id="empty">
+      <div style="font-size:16px;color:#333">把大圖拆成多張紙，印出來拼成海報</div>
+      <button class="big" data-act="open">📂 開啟檔案</button>
+      <div>或直接把檔案拖進來</div>
+      <div id="emptyFmt" style="font-size:12px">支援：圖片、PDF、分割列印專案<br>Word／Excel 請先「另存新檔 → PDF」</div>
+      <div class="alt"><button data-act="templates">常用版型</button><button data-act="newBlank">⬜ 空白海報</button><button data-act="newBanner"><svg class="bn bns" width="17" height="17" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 6h26" stroke="#8a6d3b" stroke-width="2" stroke-linecap="round"/><path d="M6 6v4M26 6v4" stroke="#8a6d3b" stroke-width="1.6"/><rect x="2" y="10" width="28" height="12" rx="1.5" fill="#c81e3c"/><path d="M2 22l3 4 3-4M24 22l3 4 3-4" fill="#c81e3c"/><rect x="5" y="13" width="5" height="6" rx="1" fill="#fff"/><rect x="13.5" y="13" width="5" height="6" rx="1" fill="#fff"/><rect x="22" y="13" width="5" height="6" rx="1" fill="#fff"/></svg> 布條（長條字）</button></div>
+    </div>
+    <div id="cvWrap" class="hide"><canvas id="cv"></canvas><div id="imageHandles" hidden><div id="imageFrame"></div></div></div>
+  </div>
 </div>
 
 <div class="status">
-  <button type="button" class="image-adjust" data-act="quickPrintSetup">快速設定</button>
-  <button type="button" id="previewSheets" class="image-adjust" data-act="previewSheets" hidden>剪裁與塗膠</button>
-  <button type="button" id="previewEdit" class="image-adjust" data-act="previewEdit" hidden>調整大小與變形</button>
   <span id="stSheets">尚未開啟檔案</span>
   <span id="stSize"></span>
   <span id="stMargin" class="opt"></span>
@@ -565,7 +604,7 @@ body.desk .webonly{display:none!important}
 (function(){
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const VER='v1.7.3';
+const VER='v1.8';
 const PAPERS={A4:[210,297],A3:[297,420],B4:[257,364],B5:[182,257],A5:[148,210],Letter:[215.9,279.4]};
 const MM=72/25.4;
 const desk=window.desktopBridge||null;
@@ -685,49 +724,43 @@ function loadPrintDefaults(){
 }
 function resetSettings(){
   try{ localStorage.removeItem(LS_KEY); localStorage.removeItem(PRINT_DEFAULTS_KEY); }catch(e){}
-  const def={paper:'A4',margin:8,overlap:10,mode:'cols',cols:2,gc:2,gr:2,tw:100,optCut:true,optMark:true,optAssembly:false,optParallelGlue:true,optBackGlue:false,optLabel:true,optGuide:true,optSkip:true,optRaster:false,lineW:'2',cutW:'2'};
+  const def={paper:'A4',margin:8,overlap:10,mode:'cols',cols:2,gc:2,gr:2,tw:100,optCut:true,optMark:true,optAssembly:true,optParallelGlue:true,optBackGlue:false,optLabel:true,optGuide:true,optSkip:true,optRaster:false,lineW:'2',cutW:'2'};
   for(const id in def){ const e=$('#'+id); if(e.type==='checkbox') e.checked=def[id]; else e.value=def[id]; }
   S.printEdges=null;
   S.orient='auto'; $$('[data-or]').forEach(x=>x.classList.toggle('on',x.dataset.or==='auto'));
   syncModeRows(); closeBack(); update(); msg('已還原成預設設定。','ok');
 }
 
-// ---------- 索引標籤 ----------
+// ---------- 步驟面板 ----------
 const mobileTools=matchMedia('(max-width:760px)');
-const toolsPanel=$('#advancedTools'), quickTools=$('#quickTools'), mobileRibbon=$('#mobileRibbon');
-function setToolsVisible(visible,advanced=false){
-  toolsPanel.hidden=!visible;
-  toolsPanel.classList.toggle('show-all',visible&&advanced);
-  quickTools.setAttribute('aria-expanded',String(visible&&!advanced));
-  mobileRibbon.setAttribute('aria-expanded',String(visible&&advanced));
+function setToolsVisible(){}  // 舊版介面相容用
+function setStep(sec,open){ sec.classList.toggle('open',open); sec.querySelector('.step-hd').setAttribute('aria-expanded',String(open)); }
+function openStep(n,scroll){
+  const sec=$(`.step[data-step="${n}"]`); if(!sec) return;
+  if(mobileTools.matches) $$('.step').forEach(x=>x!==sec&&setStep(x,false));
+  setStep(sec,true);
+  if(String(n)==='1'&&S.layout) drawMiniMap(S.layout,S.opts,usedTiles().length);
+  if(scroll) sec.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
-function syncToolsWithViewport(){ setToolsVisible(!mobileTools.matches,true); }
-syncToolsWithViewport();
-mobileTools.addEventListener('change',syncToolsWithViewport);
-quickTools.addEventListener('click',()=>setToolsVisible(quickTools.getAttribute('aria-expanded')!=='true'));
-mobileRibbon.addEventListener('click',()=>setToolsVisible(mobileRibbon.getAttribute('aria-expanded')!=='true',true));
-function showTab(p){
-  setToolsVisible(true,true);
-  $$('.tab[data-p]').forEach(x=>x.classList.toggle('on',x.dataset.p===p));
-  $$('.pane').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));
-}
-$('#tabs').addEventListener('click',e=>{ const t=e.target.closest('.tab'); if(!t) return;
-  if(t.id==='tabFile'){ openBack('info'); return; } showTab(t.dataset.p); });
+$$('.step-hd').forEach(h=>h.addEventListener('click',()=>{
+  const sec=h.parentElement, open=!sec.classList.contains('open');
+  if(open) openStep(sec.dataset.step,true); else setStep(sec,false);
+}));
+const TAB_STEP={home:3,insert:4,text:4,design:3,layout:1,tile:2};
+function showTab(p){ const n=TAB_STEP[p]; if(n) openStep(n,true); }
 
 // ---------- 選取的物件 ----------
 function selItem(){ return typeof S.sel==='number' ? S.items.find(i=>i.id===S.sel) : null; }
 function select(id){
   S.sel=id; const it=selItem(), isText=it&&it.type==='text';
-  $('#tabText').classList.toggle('hide',!isText);
+  $('#textFmt').hidden=!isText;
   if(isText){ $('#tFont').value=it.font; $('#tSize').value=it.size; $('#tBold').checked=it.bold; $('#tColor').value=it.color;
     $('#tStroke').checked=!!it.stroke; $('#tStrokeColor').value=it.strokeColor||'#ffffff'; $('#tAlign').value=it.align||'center'; }
-  else if($('#tabText').classList.contains('on')) showTab('insert');
   refreshButtons();
 }
 function refreshButtons(){
   const has=!!S.src, it=selItem();
   $$('.need').forEach(b=>b.disabled=!has);
-  if(!has) $('#sidePreviewEdit').disabled=true;
   $$('.need-crop').forEach(b=>b.disabled=!has||S.src.kind==='blank');
   $$('.need-image').forEach(b=>b.disabled=it?.type!=='image');
   $$('[data-act=saveProject]').forEach(b=>b.disabled=!has);
@@ -740,6 +773,7 @@ function refreshButtons(){
 
 // ---------- 動作 ----------
 const ACT={
+  more:()=>openBack('info'),
   saveProject:()=>{closeBack(); saveProjectFile();},
   templates:()=>{closeBack(); templatesDialog();},
   crop:()=>cropDialog(),
@@ -781,7 +815,7 @@ for(const event of ['input','change']) $('#margin').addEventListener(event,()=>{
 });
 $('#optAssembly').addEventListener('change',()=>{
   if($('#optAssembly').checked){
-    msg('已開啟剪裁與塗膠標示。可按預覽下方的「剪裁與塗膠」查看白邊。','info');
+    msg('已開啟剪裁與塗膠標示。可按第 2 步的「剪裁與塗膠」查看白邊。','info');
   }
 });
 $('#lineW').addEventListener('change',()=>{ S.fxPrev=null; update(); });
@@ -1475,6 +1509,26 @@ async function fullResCanvas(L){
   return applyFx(base,S.fx,+$('#lineW').value);
 }
 
+// ---------- 第 1 步的格子圖（顯示圖片分在哪幾張紙） ----------
+function drawMiniMap(L,o,used){
+  const cv=$('#miniMap'); if(!cv||!cv.offsetParent) return;
+  const W=Math.round(cv.clientWidth||300), dpr=Math.min(2,window.devicePixelRatio||1);
+  const H=Math.round(Math.min(190,Math.max(90,W*L.areaH/L.areaW)));
+  cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px';
+  const cx=cv.getContext('2d'); cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,W,H);
+  const dim=t=>(o.skip&&t.empty)||(S.only&&!S.only.has(t.label));
+  drawMiniPoster(cx,L,o,0,0,W,H,1,t=>({text:dim(t)?'—':t.label,gray:dim(t)}),0.15);
+  $('#miniMapTxt').textContent=`${L.cols} 欄 × ${L.rows} 列，共 ${used} 張 ${o.paper}（點一下用圖形選張數）`;
+}
+// ---------- 步驟摘要 ----------
+const FX_NAME={none:'原圖',gray:'黑白',line:'線稿',light:'淡色'};
+function setSums(o,L,used){
+  $('#sum1').textContent=L?`${o.paper}・${L.cols}×${L.rows}・${fmtCm(L.w)}×${fmtCm(L.h)} cm`:o.paper;
+  $('#sum2').textContent=`白邊 ${o.margin}・重疊 ${L?L.ov:o.overlap} mm`;
+  $('#sum3').textContent=S.src?`${FX_NAME[S.fx]||''}・${$('#scalePct').value}%`:'';
+  $('#sum4').textContent=S.items.length?`${S.items.length} 個物件`:'';
+  $('#sum5').textContent=L?(S.only?`只印 ${used} 張`:`共 ${used} 張`)+(o.puzzle?'・拼圖':''):'';
+}
 // ---------- 更新畫面 ----------
 let saveT=null;
 function update(){
@@ -1484,12 +1538,15 @@ function update(){
   quickPaper.value=o.paper;
   $('#quickOverlap').value=o.overlap;
   $('#resizeHint').hidden=!S.resizeHint;
+  setSums(o,null);
   if(!S.src){ $('#quickGrid').textContent='選張數'; return; }
   S.opts=o; S.layout=computeLayout(o);
   const L=S.layout, it=selItem();
   $('#scalePct').value=Math.round((it?itemScale(it):S.adj.k)*100);
   const used=usedTiles().length;
   $('#quickGrid').textContent=`張數：${used}`;
+  setSums(o,L,used);
+  drawMiniMap(L,o,used);
   $('#stSheets').innerHTML=`${used} 張 ${o.paper}（${L.land?'橫向':'直向'}，${L.cols} 欄 × ${L.rows} 列）`+(S.only?`　<span class="warn">只印 ${used} 張</span>`:'')+(o.puzzle?'　<span class="warn">拼圖遊戲模式</span>':'');
   $('#stSize').textContent=`成品 ${fmtCm(L.w)} × ${fmtCm(L.h)} 公分`;
   const showAssembly=o.assembly&&!o.puzzle&&S.view==='sheets';
@@ -1555,11 +1612,10 @@ function imageSelection(L){
 function updatePreviewEdit(){
   const button=$('#previewEdit');
   const canEdit=S.src.kind!=='blank'||S.items.some(item=>item.type==='image');
-  button.hidden=!canEdit;
-  $('#sidePreviewEdit').disabled=!canEdit;
+  button.disabled=!canEdit;
   const marksButton=$('#previewSheets');
   marksButton.hidden=false;
-  marksButton.textContent=S.opts.assembly&&S.view==='sheets'&&!S.opts.puzzle?'各張剪貼位置':'剪裁與塗膠';
+  marksButton.querySelector('.lbl').textContent=S.opts.assembly&&S.view==='sheets'&&!S.opts.puzzle?'各張剪貼位置':'剪裁與塗膠';
 }
 function promptImageAdjustment(){
   dialog('調整大小與變形',`

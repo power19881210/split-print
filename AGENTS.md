@@ -11,7 +11,7 @@
 - 網頁版：https://power19881210.github.io/split-print/online.html
 - 使用指南：https://power19881210.github.io/split-print/guide.html
 - Releases（Windows／Mac 安裝檔）：https://github.com/power19881210/split-print/releases
-- 目前版本：**v1.4.0**
+- 目前版本：**v1.8.0**（2026-12-10 介面大改版：上方工具列＋左側步驟面板）
 
 ## 2. 檔案結構
 
@@ -49,7 +49,7 @@ cp dist/index.html app/index.html
 ## 4. 發布新版本
 
 1. 改 `app/package.json` 的 `"version"`（例如 1.4.0 → 1.5.0）。
-2. 改 `src/app.html` 裡的 `const VER='v1.4'` 和標題列 `<span class="ver" id="verTxt">v1.4</span>`。
+2. 改 `src/app.html` 裡的 `const VER='v1.8'` 和標題列 `<span class="ver" id="verTxt">v1.8</span>`。
 3. 重新建置（第 3 節），提交並推送到 `main`。
 4. 只要 `app/**` 或 `.github/workflows/**` 有變動，GitHub Actions 就會自動：
    - `build`（windows-latest）：用 electron-builder 產生 `SplitPrint_v{版本}_Setup.exe`（NSIS 安裝檔，**免系統管理員權限**、per-user）和 `SplitPrint_v{版本}_Portable.zip`。
@@ -79,7 +79,7 @@ cp dist/index.html app/index.html
 - 預覽：`draw()` → `drawContent(cx,L,o,pxmm)`；有兩種檢視（`S.view`：`'poster'` 拼好的樣子、`'sheets'` 逐張）。
 - 輸出 PDF：`buildPdf()` → `renderPoster(out,F,tag)`，用 **pdf-lib**。PDF 來源用 `embedPage` 保留向量；圖片效果或相容模式時才轉成點陣圖。
 - **PDF 裡的中文不能用 pdf-lib 內建字型**（Helvetica 只有英數）。所有中文（拼貼說明頁、拼圖答案頁、文字物件、邊界測試頁說明）都是先用 canvas 畫成圖片再放進 PDF。頁面上的位置標示只用英數（A1、`margin 8mm`）。
-- `askGuideOnce()`：第一次匯出／另存／列印時詢問要不要印拼貼說明頁。
+- `askGuideForOutput()`／`confirmOutput()`：**每次**匯出／另存／列印都會詢問要不要印拼貼說明頁，再顯示列印前確認。拼圖模式走自己的答案頁流程。
 
 ### 輸出管道 `deliver(bytes,name,print)`
 1. 桌面版：`window.desktopBridge.savePdf / printPdf`。
@@ -87,12 +87,27 @@ cp dist/index.html app/index.html
 3. 一般瀏覽器：`<a download>`；列印則用 `window.open` 開 PDF。
 - `saveAsPdf()`：支援的瀏覽器用 `showSaveFilePicker` 讓使用者選位置，不支援就跳出檔名對話框。
 
-### 介面
-- 類似 Word 的功能區：`.tabs` 索引標籤＋`.pane` 面板；按鈕用 `data-act="名稱"`，對應 `ACT` 物件裡的函式。
-- 新增按鈕：HTML 加 `data-act="xxx"`，在 `ACT` 加 `xxx:()=>...`；要有快捷鍵就改 `onKey()`、`keysDlg()` 和 tooltip 的 `tips`。
+### 介面（v1.8 起）
+- **上方工具列** `.topbar`：開啟、儲存專案、復原／取消復原、檢視切換（`data-view`）、更多（`data-act="more"` → 檔案後台 `#back`）、列印、匯出 PDF。
+- **左側步驟面板** `#panel`：五個 `.step`（`data-step` 1～5），點 `.step-hd` 展開／收起；`openStep(n)` 打開指定步驟，手機上一次只開一步。標題旁的摘要由 `setSums()` 更新。
+  1. 紙張與大小（快速設定、紙張、方向、張數、**格子圖 `#miniMap`**、成品尺寸、自訂大小、省紙）
+  2. 白邊與剪貼（白邊、印表機邊界、測試頁、重疊、剪裁與塗膠、背面接紙、裁切線、對位、位置標示）
+  3. 圖片位置與效果（調整大小與變形、位置、大小、旋轉、裁切滿版、效果、外框留白、PDF 換頁）
+  4. 加字、加圖（文字、圖片、物件操作、文字格式 `#textFmt`、版型／空白海報／布條）
+  5. 列印與輸出（只印、說明頁、拼圖、匯出／另存／列印、記為列印預設）
+- 舊的功能區、左側四個頁籤、狀態列按鈕、手機底部按鈕都已移除，**只保留這一套導覽**，不要再加第二套入口。舊程式呼叫的 `showTab('insert')` 等會對應到步驟（`TAB_STEP`）。
+- 按鈕用 `data-act="名稱"` 對應 `ACT`；面板按鈕用 `.pbtn`，列用 `.prow`，勾選用 `.pchk`。要有快捷鍵就改 `onKey()`、`keysDlg()` 和 tooltip 的 `tips`。
 - 右鍵選單：`openCtx()`。對話框：`dialog(title, html, buttons)`。訊息列：`msg(text, 'ok'|'info'|'err')`。
-- **CSS 陷阱**：`.sm`、`.big` 是功能區按鈕的樣式，**不要拿來當其他元素的 class**（之前 SVG 用了 `sm` 被 padding 壓扁）。
-- 手機版：`@media (max-width:760px)`，功能區可以左右滑。**所有新介面都要在手機上能用。**
+- **CSS 陷阱**：`.sm`、`.big` 是舊功能區樣式，不要拿來當其他元素的 class。
+- 手機版：`@media (max-width:760px)`，預覽在上、步驟面板在下；360 px 寬時上方工具列不能超出（已檢查）。
+
+### 使用者確認的剪貼規則（不要改）
+- 「標示剪裁與塗膠位置」（`#optAssembly`）**預設開啟**：印出「要剪掉」「要塗膠」提醒。
+- 橘色**細實線**裁切，裁切線和「要剪掉」放在要剪掉的**內側**白邊；海報最外圈保持乾淨。
+- 重疊貼合時，「要塗膠」放在會被下一張蓋住的重疊處；藍色細對位線可沿圖片平行。
+- **位置標示（A1、B2…）放在塗膠處**（貼好就被蓋住）；**最後一張沒有塗膠處，標示放在要剪掉的白邊**（`sheetLabelSide()`）。
+- 0 mm 重疊＋剪裁與塗膠：輸出附背面接紙，接紙列出相鄰兩張、兩側印「要塗膠」、中央虛線對準接縫；總頁數包含接紙。
+- 第 1 步的格子圖要一直顯示圖片分在哪幾張紙及 A1、B2 位置。
 
 ### 復原
 - 會改變內容的動作，**改之前呼叫 `snap()`**；連續動作（拖曳、連按方向鍵、調文字格式）用 `snapOnce(key)` 合併成一步。
