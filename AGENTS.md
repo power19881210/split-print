@@ -56,6 +56,7 @@ cp dist/index.html app/index.html
    - `mac`（macos-latest，在 build 之後）：產生 `SplitPrint_v{版本}_Mac_arm64.dmg`、`_Mac_x64.dmg`。
    - 兩者都上傳到 tag `v{版本}` 的 Release。
 5. 下載頁會自動抓最新 Release 的檔案，**不用改下載頁**。
+6. **Windows 安裝檔改用 MSI（2026-12-22 起）**：Release 發布後，到 Actions 手動執行「打包 MSI 安裝檔」（`.github/workflows/msi.yml`，輸入 tag 例如 `v1.8.2`）。它會把 Setup.exe 裡的程式檔改包成 `SplitPrint_v{版本}_Setup.msi`（per-user、裝在原本的 `%LOCALAPPDATA%\Programs\split-print`），傳回同一個 Release。下載頁會優先給 .msi，沒有才給 .exe。打包腳本在 `tools/msi/`。
 
 **注意：**
 - 下載檔名一定要**英文**：GitHub Release 會把中文檔名吃掉。程式名稱、捷徑、畫面仍是中文。
