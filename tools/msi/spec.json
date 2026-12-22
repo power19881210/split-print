@@ -1,0 +1,3 @@
+{"id":"splitprint","name":"分割列印小幫手","en":"SplitPrint","exe":"分割列印小幫手.exe","desc":"把大張海報分割成多張 A4 列印",
+ "dirname":"split-print","regroot":"SplitPrintHelper","icon":"app/build/icon.ico","url":"https://power19881210.github.io/split-print/",
+ "old_guid":"8e62ca40-f081-5ff2-af9a-9bb9b785eb3a","aumid":"tw.edu.fhps.splitprint"}
