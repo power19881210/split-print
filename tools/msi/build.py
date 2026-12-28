@@ -27,11 +27,17 @@ sql = ["INSERT INTO `RemoveFile` (`FileKey`,`Component_`,`FileName`,`DirProperty
   f"INSERT INTO `MsiShortcutProperty` (`MsiShortcutProperty`,`Shortcut_`,`PropertyKey`,`PropVariantValue`) VALUES ('AumDesk','ShDesk','System.AppUserModel.ID','{S['aumid']}')",
   f"INSERT INTO `MsiShortcutProperty` (`MsiShortcutProperty`,`Shortcut_`,`PropertyKey`,`PropVariantValue`) VALUES ('AumStart','ShStart','System.AppUserModel.ID','{S['aumid']}')",
   "UPDATE `Property` SET `Value`='屏東縣復興國小 張育宏' WHERE `Property`='Manufacturer'",
-  f"INSERT INTO `CustomAction` (`Action`,`Type`,`Source`,`Target`) VALUES ('CloseApp',98,'SystemFolder','\"[SystemFolder]taskkill.exe\" /F /IM \"{exe}\"')"]
+  f"INSERT INTO `CustomAction` (`Action`,`Type`,`Source`,`Target`) VALUES ('CloseApp',98,'SystemFolder','\"[SystemFolder]taskkill.exe\" /F /IM \"{exe}\"')",
+  # wixl 會把 Before="InstallValidate" 排到序號 1（比 CostFinalize 還早），Windows 會報錯誤碼 2732。
+  # 一定要排在 CostFinalize(1000) 之後、InstallValidate(1400) 之前。
+  "UPDATE `InstallExecuteSequence` SET `Sequence`=1399 WHERE `Action`='CloseApp'"]
 tmp = os.path.join(os.path.dirname(os.path.abspath(out)), '_msi_build'); os.makedirs(tmp, exist_ok=True)
 wx, tok = gen.build(spec, tmp)
 if os.path.exists(out): os.remove(out)
 r = subprocess.run(['wixl', '-a', 'x64', '-o', out, wx], capture_output=True, text=True)
 if r.returncode: sys.exit('wixl 失敗：' + r.stderr)
 post.post(out, tok, sql)
+seq = subprocess.run(['msiinfo', 'export', out, 'InstallExecuteSequence'], capture_output=True, text=True).stdout
+n = {l.split('\t')[0]: int(l.split('\t')[-1]) for l in seq.splitlines()[3:] if l.strip()}
+assert n['CostFinalize'] < n['CloseApp'] < n['InstallValidate'], ('CloseApp 順序錯誤', n)
 print('完成', out, os.path.getsize(out))
