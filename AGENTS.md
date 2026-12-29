@@ -11,7 +11,7 @@
 - 網頁版：https://power19881210.github.io/split-print/online.html
 - 使用指南：https://power19881210.github.io/split-print/guide.html
 - Releases（Windows／Mac 安裝檔）：https://github.com/power19881210/split-print/releases
-- 目前版本：**v1.8.1**（2026-12-10 介面大改版：上方工具列＋左側步驟面板；v1.8.1 加印表機設定區與全部功能一覽）
+- 目前版本：**v1.9.0**（2026-12-29 新增「裁剪圖片」；v1.8 介面大改版：上方工具列＋左側步驟面板；v1.8.1 加印表機設定區與全部功能一覽）
 
 ## 2. 檔案結構
 
@@ -49,7 +49,7 @@ cp dist/index.html app/index.html
 ## 4. 發布新版本
 
 1. 改 `app/package.json` 的 `"version"`（例如 1.4.0 → 1.5.0）。
-2. 改 `src/app.html` 裡的 `const VER='v1.8.1'` 和標題列 `<span class="ver" id="verTxt">v1.8.1</span>`。
+2. 改 `src/app.html` 裡的 `const VER='v1.9.0'` 和標題列 `<span class="ver" id="verTxt">v1.9.0</span>`。
 3. 重新建置（第 3 節），提交並推送到 `main`。
 4. 只要 `app/**` 或 `.github/workflows/**` 有變動，GitHub Actions 就會自動：
    - `build`（windows-latest）：用 electron-builder 產生 `SplitPrint_v{版本}_Setup.exe`（NSIS 安裝檔，**免系統管理員權限**、per-user）和 `SplitPrint_v{版本}_Portable.zip`。
@@ -93,7 +93,8 @@ cp dist/index.html app/index.html
 - **左側步驟面板** `#panel`：五個 `.step`（`data-step` 1～5），點 `.step-hd` 展開／收起；`openStep(n)` 打開指定步驟，手機上一次只開一步。標題旁的摘要由 `setSums()` 更新。
   1. 紙張與大小（快速設定、紙張、方向、張數、**格子圖 `#miniMap`**、成品尺寸、自訂大小、省紙）
   2. 印表機、白邊與剪貼（**印表機設定區** `#printerGroup`：選印表機、白邊、抓印表機邊界、測試頁、記為列印預設；重疊、剪裁與塗膠、背面接紙、裁切線、對位、位置標示）
-  3. 圖片位置與效果（調整大小與變形、位置、大小、旋轉、裁切滿版、效果、外框留白、PDF 換頁）
+  3. 圖片位置與效果（調整大小與變形、位置、大小、旋轉、裁剪圖片、裁切滿版、效果、外框留白、PDF 換頁）
+- **裁剪圖片**（`cropImageDialog()`，快捷鍵 C、右鍵選單）：像文書軟體的裁剪，黑色 L 形／短條控制點。主圖存在 `S.mcrop`、加入的圖片存在 `item.crop`，格式 `{l,t,r,b,shape}`（四邊裁掉的比例，shape 為 rect／round／ellipse）。主圖的比例 `imgAspect()` 已算進裁剪；畫圖一律用 `drawMainCropped()`／`drawItemImage()`，PDF 用 `pdfShapeOps()` 裁出形狀。旋轉時 `rotCrop()` 跟著轉；專案檔與復原都有存。「裁切滿版」是另一個功能（塞滿海報），兩者可以同時用。
   4. 加字、加圖（文字、圖片、物件操作、文字格式 `#textFmt`、版型／空白海報／布條）
   5. 列印與輸出（只印、說明頁、拼圖、匯出／另存／列印、記為列印預設）
 - 電腦上五個步驟和其中的 `<details>` 預設全部展開（使用者覺得收起來像功能不見）；手機上一次只開一步。
