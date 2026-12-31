@@ -1,4 +1,6 @@
-# 分割列印小幫手：開發交接說明
+# A4 拼海報：開發交接說明
+
+> 2026-12-31 改名：「分割列印小幫手」→「**A4 拼海報**」（v2.0.0），新圖示為森林墨綠底的夕陽四格（`logo.svg`）。repo、網址 `split-print`、appId、MSI UpgradeCode、專案副檔名 `.splitprint`、Release 檔名 `SplitPrint_v*` 都**刻意不改**，舊版才能直接升級、舊連結才不會壞。MSI 的 `spec.json` 有 `old_names`，安裝時會關掉舊程式並刪掉舊名稱的捷徑。
 
 > 給接手開發的 AI 助理（ChatGPT／Codex 等）或工程師。請先讀完這份再動手。
 > 介面與說明文字一律用**繁體中文**，跟使用者溝通也用繁體中文。
@@ -11,7 +13,7 @@
 - 網頁版：https://power19881210.github.io/split-print/online.html
 - 使用指南：https://power19881210.github.io/split-print/guide.html
 - Releases（Windows／Mac 安裝檔）：https://github.com/power19881210/split-print/releases
-- 目前版本：**v1.9.0**（2026-12-29 新增「裁剪圖片」；v1.8 介面大改版：上方工具列＋左側步驟面板；v1.8.1 加印表機設定區與全部功能一覽）
+- 目前版本：**v2.0.0**（2026-12-31 改名 A4 拼海報、換新圖示；v1.9.0 新增「裁剪圖片」；v1.8 介面大改版：上方工具列＋左側步驟面板；v1.8.1 加印表機設定區與全部功能一覽）
 
 ## 2. 檔案結構
 
@@ -49,7 +51,7 @@ cp dist/index.html app/index.html
 ## 4. 發布新版本
 
 1. 改 `app/package.json` 的 `"version"`（例如 1.4.0 → 1.5.0）。
-2. 改 `src/app.html` 裡的 `const VER='v1.9.0'` 和標題列 `<span class="ver" id="verTxt">v1.9.0</span>`。
+2. 改 `src/app.html` 裡的 `const VER='v2.0.0'` 和標題列 `<span class="ver" id="verTxt">v2.0.0</span>`。
 3. 重新建置（第 3 節），提交並推送到 `main`。
 4. 只要 `app/**` 或 `.github/workflows/**` 有變動，GitHub Actions 就會自動：
    - `build`（windows-latest）：用 electron-builder 產生 `SplitPrint_v{版本}_Setup.exe`（NSIS 安裝檔，**免系統管理員權限**、per-user）和 `SplitPrint_v{版本}_Portable.zip`。

@@ -86,7 +86,7 @@ ipcMain.handle('printPdf', async (e, bytes, name)=>{
 
 app.whenReady().then(()=>{
   if(process.platform!=='darwin') Menu.setApplicationMenu(null);   // Mac 保留系統選單（⌘Q、拷貝貼上）
-  const win=new BrowserWindow({width:1280,height:860,show:false,minWidth:420,minHeight:500,title:'分割列印小幫手',
+  const win=new BrowserWindow({width:1280,height:860,show:false,minWidth:420,minHeight:500,title:'A4 拼海報',
     icon:path.join(__dirname,'icon.png'),backgroundColor:'#f4f6f8',
     webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false}});
   win.webContents.setWindowOpenHandler(({url})=>{ if(/^https?:/.test(url)) shell.openExternal(url); return {action:'deny'}; });

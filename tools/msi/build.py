@@ -15,11 +15,12 @@ def sc(id_, dir_, name, target, desc=''):
 def rv(key, name, val):
     return f'<RegistryValue Root="HKCU" Key={qa(T(key))} Name={qa(T(name))} Type="string" Value={qa(T(val))}/>'
 exe = S['exe']; g = S['old_guid']
+old_names = S.get('old_names', [])  # 改名前的舊名稱：關掉舊程式、清掉舊捷徑
 spec = dict(id=S['id'], msi=os.path.basename(out), name=S['name'], en=S['en'], version=ver, src=app,
-    dirname=S['dirname'], regroot=S['regroot'], startdir=None, icon=os.path.join(repo_root, S['icon']), url=S['url'], kill=[exe],
+    dirname=S['dirname'], regroot=S['regroot'], startdir=None, icon=os.path.join(repo_root, S['icon']), url=S['url'], kill=[exe] + [n + '.exe' for n in old_names],
     main_extra=lambda: [sc('ShDesk','DesktopFolder',S['name'],exe,S['desc']), sc('ShStart','ProgramMenuFolder',S['name'],exe,S['desc']),
                         rv('Software\\' + S['regroot'], 'InstallDir', '[INSTALLDIR]')])
-sql = ["INSERT INTO `RemoveFile` (`FileKey`,`Component_`,`FileName`,`DirProperty`,`InstallMode`) VALUES ('OldUninst','C001','UNINST~1.EXE|Uninstall " + S['name'] + ".exe','INSTALLDIR',1)",
+sql = ["INSERT INTO `RemoveFile` (`FileKey`,`Component_`,`FileName`,`DirProperty`,`InstallMode`) VALUES ('OldUninst','C001','UNINST~1.EXE|Uninstall " + (old_names[0] if old_names else S['name']) + ".exe','INSTALLDIR',1)",
   "CREATE TABLE `RemoveRegistry` (`RemoveRegistry` CHAR(72) NOT NULL, `Root` SHORT NOT NULL, `Key` CHAR(255) NOT NULL LOCALIZABLE, `Name` CHAR(255) LOCALIZABLE, `Component_` CHAR(72) NOT NULL PRIMARY KEY `RemoveRegistry`)",
   f"INSERT INTO `RemoveRegistry` (`RemoveRegistry`,`Root`,`Key`,`Name`,`Component_`) VALUES ('OldArp',1,'{UNINST}{g}','-','C001')",
   f"INSERT INTO `RemoveRegistry` (`RemoveRegistry`,`Root`,`Key`,`Name`,`Component_`) VALUES ('OldKey',1,'Software\\{g}','-','C001')",
@@ -27,7 +28,9 @@ sql = ["INSERT INTO `RemoveFile` (`FileKey`,`Component_`,`FileName`,`DirProperty
   f"INSERT INTO `MsiShortcutProperty` (`MsiShortcutProperty`,`Shortcut_`,`PropertyKey`,`PropVariantValue`) VALUES ('AumDesk','ShDesk','System.AppUserModel.ID','{S['aumid']}')",
   f"INSERT INTO `MsiShortcutProperty` (`MsiShortcutProperty`,`Shortcut_`,`PropertyKey`,`PropVariantValue`) VALUES ('AumStart','ShStart','System.AppUserModel.ID','{S['aumid']}')",
   "UPDATE `Property` SET `Value`='屏東縣復興國小 張育宏' WHERE `Property`='Manufacturer'",
-  f"INSERT INTO `CustomAction` (`Action`,`Type`,`Source`,`Target`) VALUES ('CloseApp',98,'SystemFolder','\"[SystemFolder]taskkill.exe\" /F /IM \"{exe}\"')",
+  *[f"INSERT INTO `RemoveFile` (`FileKey`,`Component_`,`FileName`,`DirProperty`,`InstallMode`) VALUES ('OldLnk{i}{d[0]}','C001','OLDLNK{i}.LNK|{n}.lnk','{d}',1)"
+    for i, n in enumerate(old_names) for d in ('DesktopFolder', 'ProgramMenuFolder')],
+  "INSERT INTO `CustomAction` (`Action`,`Type`,`Source`,`Target`) VALUES ('CloseApp',98,'SystemFolder','\"[SystemFolder]taskkill.exe\" /F " + ' '.join('/IM \"%s\"' % k for k in [exe] + [n + '.exe' for n in old_names]) + "')",
   # wixl 會把 Before="InstallValidate" 排到序號 1（比 CostFinalize 還早），Windows 會報錯誤碼 2732。
   # 一定要排在 CostFinalize(1000) 之後、InstallValidate(1400) 之前。
   "UPDATE `InstallExecuteSequence` SET `Sequence`=1399 WHERE `Action`='CloseApp'"]

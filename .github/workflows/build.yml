@@ -30,11 +30,11 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.v.outputs.ver }}
-          name: 分割列印小幫手 v${{ steps.v.outputs.ver }}
+          name: A4 拼海報 v${{ steps.v.outputs.ver }}
           body: |
-            分割列印小幫手 v${{ steps.v.outputs.ver }}
+            A4 拼海報 v${{ steps.v.outputs.ver }}
             - SplitPrint_v${{ steps.v.outputs.ver }}_Setup.exe：安裝檔，雙擊安裝，不需要系統管理員權限
-            - SplitPrint_v${{ steps.v.outputs.ver }}_Portable.zip：免安裝版，解壓縮後雙擊「分割列印小幫手.exe」
+            - SplitPrint_v${{ steps.v.outputs.ver }}_Portable.zip：免安裝版，解壓縮後雙擊「A4 拼海報.exe」
             - SplitPrint_v${{ steps.v.outputs.ver }}_Mac_arm64.dmg：Mac（M1 以後的 Apple 晶片）
             - SplitPrint_v${{ steps.v.outputs.ver }}_Mac_x64.dmg：Mac（Intel 晶片）
             設計：屏東縣復興國小 專輔老師 張育宏與Claude共同協作｜免費使用，請勿拿來營利

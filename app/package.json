@@ -1,8 +1,8 @@
 {
   "name": "split-print",
-  "productName": "分割列印小幫手",
-  "version": "1.9.0",
-  "description": "分割列印小幫手",
+  "productName": "A4 拼海報",
+  "version": "2.0.0",
+  "description": "A4 拼海報",
   "main": "main.js",
   "author": "屏東縣復興國小 張育宏",
   "license": "UNLICENSED",
@@ -12,7 +12,7 @@
   },
   "build": {
     "appId": "tw.edu.fhps.splitprint",
-    "productName": "分割列印小幫手",
+    "productName": "A4 拼海報",
     "copyright": "免費使用，請勿拿來營利",
     "files": [
       "main.js",
@@ -49,8 +49,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
-      "shortcutName": "分割列印小幫手",
-      "uninstallDisplayName": "分割列印小幫手",
+      "shortcutName": "A4 拼海報",
+      "uninstallDisplayName": "A4 拼海報",
       "installerLanguages": [
         "zh_TW"
       ],
